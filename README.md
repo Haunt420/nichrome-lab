@@ -1,0 +1,31 @@
+# Nichrome Lab
+
+Offline Android app showing how current (or voltage) turns into heat in resistance wire.
+
+- Alloys: NiCr 80/20, NiCr 70/30, NiCr 60/16, Kanthal A1, with Ω/ft and Ω/m beside the picker
+- 14-40 AWG, 1 in to 49 ft, amps or volts drive
+- Setups: straight, coil, foam cutter, insulated
+- Live wire glow, scrubbers, comparison chart, target-temperature solver, safety rating
+
+## Get the APK
+
+Actions tab → latest **Build APK** run → download `nichrome-lab-apk`, unzip, install `app-debug.apk`.
+
+`app/debug.keystore` is a throwaway debug key, committed so new builds install over old ones.
+Don't use it for a release.
+
+## How the numbers are made
+
+| Quantity | Method | Trust |
+|---|---|---|
+| Resistance, volts, watts | R = ρ(T)·L/A | Good; matches datasheet Ω/ft within 2% |
+| Straight wire temperature | Natural convection (Churchill-Chu, scaled 1.22×) + radiation | Within about 6% on current vs a published 80/20 table, 425-1100 °C |
+| Coil temperature | Correction fitted to a 1/8" arbor, 2× pitch table | Within about 15%; other pitches are interpolated |
+| Insulated | Cylindrical conduction, then convection + radiation | Unvalidated estimate, typical material values |
+| Foam cutter | Idle straight wire | Cutting load is not modelled |
+
+Other alloys reuse the 80/20 fit with their own resistivity and emissivity.
+End cooling is ignored, so very short wires really run cooler. No airflow or water.
+Below about 400 °C there is no published reference in the fit; treat those as rough.
+
+References: Kanthal resistivity and temperature factors; Omega/Farnell straight and coiled current tables.
