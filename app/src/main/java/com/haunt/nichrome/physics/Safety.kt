@@ -50,7 +50,7 @@ fun assess(cfg: WireConfig, op: OperatingPoint, supplyMaxAmps: Double): SafetyRe
     if (op.watts > 150) add(Level.CAUTION, "Over 150 W of heat. Needs a fireproof mount.")
 
     when (cfg.setup) {
-        Setup.COIL -> if (cfg.coilPitch < 1.15) {
+        Setup.COIL -> if (cfg.shape == Shape.ROUND && cfg.coilPitch < 1.15) {
             add(Level.CAUTION, "Turns touching: they can short, dropping resistance and making hot spots.")
         }
         Setup.FOAM -> {

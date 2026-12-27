@@ -24,6 +24,24 @@ data class Units(val fahrenheit: Boolean, val imperial: Boolean) {
     fun lengthFrom(value: Double): Double = if (imperial) value * M_PER_FT else value
 
     val lengthUnit: String get() = if (imperial) "ft" else "m"
+
+    /** Ribbon width or thickness, in the preferred unit first. */
+    fun size(mm: Double): String {
+        val mmText = String.format(Locale.US, "%.2f mm", mm)
+        val inText = String.format(Locale.US, "%.4f in", mm / 25.4)
+        return if (imperial) "$inText · $mmText" else mmText
+    }
+
+    fun sizeFrom(value: Double): Double = if (imperial) value * 25.4 else value
+
+    val sizeUnit: String get() = if (imperial) "in" else "mm"
+
+    /** Resistance per ft or per m, from ohm/m. */
+    fun perLength(ohmsPerM: Double): Double = if (imperial) ohmsPerM * M_PER_FT else ohmsPerM
+
+    fun ohmsPerMFrom(value: Double): Double = if (imperial) value / M_PER_FT else value
+
+    val resistanceUnit: String get() = if (imperial) "Ω/ft" else "Ω/m"
 }
 
 fun num(v: Double): String {

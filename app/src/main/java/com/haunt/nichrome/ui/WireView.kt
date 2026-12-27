@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.haunt.nichrome.physics.OperatingPoint
 import com.haunt.nichrome.physics.Setup
+import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.physics.WireConfig
 import kotlin.math.PI
 import kotlin.math.cos
@@ -69,7 +70,12 @@ fun WireView(cfg: WireConfig, op: OperatingPoint, modifier: Modifier = Modifier)
         val mid = size.height * 0.62f
         val color = glowColor(op.tempC)
         // Thicker drawing for thicker gauge (14 AWG thickest, 40 thinnest).
-        val thickness = (2f + (40 - cfg.awg) / 26f * 5f).dp.toPx()
+        val ribbon = cfg.shape == Shape.RIBBON
+        val thickness = if (ribbon) {
+            (5f + cfg.widthMm.toFloat() * 1.8f).dp.toPx()
+        } else {
+            (2f + (40 - cfg.awg) / 26f * 5f).dp.toPx()
+        }
 
         if (cfg.setup == Setup.INSULATED) {
             val half = (14f + cfg.insulationMm.toFloat() * 0.5f).dp.toPx()
@@ -98,6 +104,15 @@ fun WireView(cfg: WireConfig, op: OperatingPoint, modifier: Modifier = Modifier)
             }
         }
         drawPath(path, color, style = round(thickness))
+        if (ribbon) {
+            // Edge highlight so the strip reads as flat.
+            drawLine(
+                Bright.copy(alpha = 0.35f),
+                Offset(left, mid - thickness / 2),
+                Offset(right, mid - thickness / 2),
+                1.dp.toPx()
+            )
+        }
 
         if (broken) {
             val cx = size.width / 2

@@ -3,8 +3,10 @@ package com.haunt.nichrome
 import com.haunt.nichrome.physics.Alloy
 import com.haunt.nichrome.physics.Level
 import com.haunt.nichrome.physics.Setup
+import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.physics.WireConfig
 import com.haunt.nichrome.physics.assess
+import com.haunt.nichrome.physics.hotCase
 import com.haunt.nichrome.physics.pointAtTemp
 import com.haunt.nichrome.physics.solveForCurrent
 import com.haunt.nichrome.physics.solveForVoltage
@@ -88,6 +90,46 @@ class PhysicsTest {
         val straight = solveForCurrent(WireConfig(), 3.0)
         val coil = solveForCurrent(WireConfig(setup = Setup.COIL), 3.0)
         assertTrue(coil.tempC > straight.tempC + 50)
+    }
+
+    @Test
+    fun ribbonResistanceUsesEdgeAllowance() {
+        val narrow = WireConfig(shape = Shape.RIBBON, widthMm = 1.0, thicknessMm = 0.1)
+        assertEquals(3.53, narrow.ohmsPerFoot(), 0.02)
+        assertEquals(0.094, narrow.crossSectionMm2, 1e-9)
+        val wide = narrow.copy(widthMm = 2.0)
+        assertEquals(0.166, wide.crossSectionMm2, 1e-9)
+        // Listed Kanthal A1 0.5 x 0.1 mm ribbon is 9.2 ohm/ft.
+        val a1 = narrow.copy(alloy = Alloy.KANTHAL_A1, widthMm = 0.5)
+        assertEquals(9.2, a1.ohmsPerFoot(), 9.2 * 0.05)
+    }
+
+    @Test
+    fun ribbonRunsCoolerThanRoundWireOfSameSection() {
+        // 1.0 x 0.1 mm ribbon sits between 27 and 28 AWG in section.
+        val ribbon = solveForCurrent(WireConfig(shape = Shape.RIBBON), 2.0)
+        val round = solveForCurrent(WireConfig(awg = 27), 2.0)
+        assertTrue(ribbon.tempC < round.tempC - 50)
+    }
+
+    @Test
+    fun measuredResistanceReplacesCalculated() {
+        val cfg = WireConfig(shape = Shape.RIBBON)
+        val same = cfg.copy(measuredOhmsPerM = cfg.ohmsPerMeter())
+        assertEquals(solveForCurrent(cfg, 2.0).tempC, solveForCurrent(same, 2.0).tempC, 0.5)
+        val higher = cfg.copy(measuredOhmsPerM = cfg.ohmsPerMeter() * 2)
+        assertEquals(cfg.ohmsPerMeter() * 2, higher.ohmsPerMeter(), 1e-9)
+        assertTrue(solveForCurrent(higher, 2.0).tempC > solveForCurrent(cfg, 2.0).tempC)
+    }
+
+    @Test
+    fun ribbonHotCaseCoversPublishedDesignTable() {
+        // Published: 1/32 x 0.0063 in 80/20 ribbon takes about 2.89 A to reach 1200 F (649 C).
+        val cfg = WireConfig(shape = Shape.RIBBON, widthMm = 25.4 / 32, thicknessMm = 0.0063 * 25.4)
+        val worst = solveForCurrent(hotCase(cfg)!!, 2.89)
+        assertTrue("hot case ${worst.tempC}", worst.tempC >= 645.0)
+        assertTrue(solveForCurrent(cfg, 2.89).tempC < worst.tempC)
+        assertTrue(hotCase(WireConfig()) == null)
     }
 
     @Test

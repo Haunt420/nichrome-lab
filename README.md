@@ -3,7 +3,8 @@
 Offline Android app showing how current (or voltage) turns into heat in resistance wire.
 
 - Alloys: NiCr 80/20, NiCr 70/30, NiCr 60/16, Kanthal A1, with Ω/ft and Ω/m beside the picker
-- 14-40 AWG, 1 in to 49 ft, amps or volts drive
+- 14-40 AWG round wire or flat ribbon (width × thickness), 1 in to 49 ft, amps or volts drive
+- Optional measured cold resistance in place of the calculated value
 - Setups: straight, coil, foam cutter, insulated
 - Live wire glow, scrubbers, comparison chart, target-temperature solver, safety rating
 
@@ -23,6 +24,8 @@ Don't use it for a release.
 | Coil temperature | Correction fitted to a 1/8" arbor, 2× pitch table | Within about 15%; other pitches are interpolated |
 | Insulated | Cylindrical conduction, then convection + radiation | Unvalidated estimate, typical material values |
 | Foam cutter | Idle straight wire | Cutting load is not modelled |
+| Ribbon resistance | ASTM B344 section allowance: 0.83 if width > 15× thickness, else 0.94 | Good when size is accurate |
+| Ribbon temperature | Round wire with the same surface area | Unvalidated. A published design table runs hotter (30-40% less current at 1200 °F), so safety rates that hotter case. Mica card not modelled, no coil setup |
 
 Other alloys reuse the 80/20 fit with their own resistivity and emissivity.
 End cooling is ignored, so very short wires really run cooler. No airflow or water.

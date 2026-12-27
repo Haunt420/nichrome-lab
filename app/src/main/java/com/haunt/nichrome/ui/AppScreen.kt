@@ -38,13 +38,16 @@ import com.haunt.nichrome.physics.M_PER_FT
 import com.haunt.nichrome.physics.OperatingPoint
 import com.haunt.nichrome.physics.SafetyReport
 import com.haunt.nichrome.physics.Setup
+import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.physics.WireConfig
 import com.haunt.nichrome.physics.assess
 import com.haunt.nichrome.physics.diameterM
+import com.haunt.nichrome.physics.hotCase
 import com.haunt.nichrome.physics.pointAtTemp
 import com.haunt.nichrome.physics.solveForCurrent
 import com.haunt.nichrome.physics.solveForVoltage
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -52,10 +55,12 @@ import kotlin.math.sqrt
 private enum class Drive(val label: String) { AMPS("Set amps"), VOLTS("Set volts") }
 
 private enum class Compare(val label: String) {
-    NONE("Just this"), GAUGE("Gauges"), ALLOY("Alloys"), LENGTH("Lengths")
+    NONE("Just this"), GAUGE("Sizes"), ALLOY("Alloys"), LENGTH("Lengths")
 }
 
 private enum class Plot(val label: String) { TEMP("Temperature"), WATTS("Watts") }
+
+private val RibbonWidths = listOf(0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0)
 
 private val SeriesColors = listOf(
     Color(0xFFFF4A5E), Color(0xFF4FC3F7), Color(0xFFFFC53D), Color(0xFF81E6A0)
@@ -82,16 +87,28 @@ fun AppScreen() {
     var compare by rememberSaveable { mutableStateOf(Compare.NONE) }
     var plot by rememberSaveable { mutableStateOf(Plot.TEMP) }
     var showTable by rememberSaveable { mutableStateOf(false) }
+    var shape by rememberSaveable { mutableStateOf(Shape.ROUND) }
+    var widthMm by rememberSaveable { mutableDoubleStateOf(1.0) }
+    var thicknessMm by rememberSaveable { mutableDoubleStateOf(0.1) }
+    var useMeasured by rememberSaveable { mutableStateOf(false) }
+    var measuredOhmsM by rememberSaveable { mutableDoubleStateOf(11.6) }
 
     val units = Units(fahrenheit, imperial)
-    val cfg = WireConfig(alloy, awg, lengthM, ambientC, setup, coilId, pitch, insulation, insulationMm)
+    val cfg = WireConfig(
+        alloy, awg, lengthM, ambientC, setup, coilId, pitch, insulation, insulationMm,
+        shape, widthMm, thicknessMm, if (useMeasured) measuredOhmsM else null
+    )
     val op = remember(cfg, drive, amps, volts) {
         if (drive == Drive.AMPS) solveForCurrent(cfg, amps) else solveForVoltage(cfg, volts)
     }
-    val report = assess(cfg, op, supplyMax)
+    // Ribbon temperatures are uncertain, so its safety rating uses the hotter case.
+    val hot = remember(cfg, drive, amps, volts) {
+        hotCase(cfg)?.let { if (drive == Drive.AMPS) solveForCurrent(it, amps) else solveForVoltage(it, volts) }
+    }
+    val report = assess(cfg, if (hot == null) op else op.copy(tempC = hot.tempC, melts = hot.melts), supplyMax)
 
     val header: @Composable () -> Unit = {
-        Header(cfg, op, report, units, onTemp = { fahrenheit = !fahrenheit }, onLength = { imperial = !imperial })
+        Header(cfg, op, hot, report, units, onTemp = { fahrenheit = !fahrenheit }, onLength = { imperial = !imperial })
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Ink).safeDrawingPadding()) {
@@ -122,25 +139,79 @@ fun AppScreen() {
                 }
 
                 Panel("Wire") {
-                    Note("Alloy — tap to select. Resistance shown for $awg AWG at room temperature.")
-                    Alloy.values().forEach { option ->
-                        AlloyRow(option, awg, option == alloy, units) { alloy = option }
+                    ChipRow(Shape.values().toList(), shape, { it.label }) {
+                        shape = it
+                        if (it == Shape.RIBBON && setup == Setup.COIL) setup = Setup.STRAIGHT
+                        // A reading taken on one shape of wire means nothing for the other.
+                        useMeasured = false
                     }
-                    Scrubber(
-                        "Gauge (higher = thinner)", awg.toDouble(), 14.0..40.0,
-                        "$awg AWG · ${num(diameterM(awg) * 1000)} mm",
-                        { awg = it.roundToInt() }, step = 1.0, typedUnit = "AWG"
-                    )
+                    val sizeName = if (shape == Shape.ROUND) "$awg AWG" else "this ribbon size"
+                    Note("Alloy — tap to select. Calculated resistance for $sizeName at room temperature.")
+                    Alloy.values().forEach { option ->
+                        AlloyRow(option, cfg.copy(alloy = option, measuredOhmsPerM = null), option == alloy, units) {
+                            alloy = option
+                        }
+                    }
+                    if (shape == Shape.ROUND) {
+                        Scrubber(
+                            "Gauge (higher = thinner)", awg.toDouble(), 14.0..40.0,
+                            "$awg AWG · ${num(diameterM(awg) * 1000)} mm",
+                            { awg = it.roundToInt() }, step = 1.0, typedUnit = "AWG"
+                        )
+                    } else {
+                        Scrubber(
+                            "Width", widthMm, 0.2..6.0, units.size(widthMm), { widthMm = it },
+                            step = 0.05, typed = units::sizeFrom, typedUnit = units.sizeUnit
+                        )
+                        Scrubber(
+                            "Thickness", thicknessMm, 0.04..0.6, units.size(thicknessMm), { thicknessMm = it },
+                            step = 0.01, typed = units::sizeFrom, typedUnit = units.sizeUnit
+                        )
+                        val roundD = sqrt(4 * cfg.crossSectionMm2 / PI)
+                        val nearest = (14..40).minByOrNull { abs(diameterM(it) * 1000 - roundD) } ?: 24
+                        val surfaceRatio = cfg.heatDiameterM * 1000 / roundD
+                        Note("Section is close to $nearest AWG, with ${num(surfaceRatio)}× the surface, so it runs cooler.")
+                    }
                     Scrubber(
                         "Length", lengthM, 0.025..15.0, units.length(lengthM), { lengthM = it },
                         log = true, typed = units::lengthFrom, typedUnit = units.lengthUnit
                     )
+                    Chip("Use my measured resistance", useMeasured) {
+                        if (!useMeasured) measuredOhmsM = cfg.ohmsPerMeter().coerceIn(0.05, 500.0)
+                        useMeasured = !useMeasured
+                    }
+                    if (useMeasured) {
+                        Scrubber(
+                            "Measured, cold", measuredOhmsM, 0.05..500.0,
+                            "${num(units.perLength(measuredOhmsM))} ${units.resistanceUnit}",
+                            { measuredOhmsM = it }, log = true,
+                            typed = units::ohmsPerMFrom, typedUnit = units.resistanceUnit
+                        )
+                        Note("Subtract your meter's lead resistance first. The size above still sets the surface, so temperature needs it.")
+                        cfg.impliedResistivity?.let { rho ->
+                            Note(
+                                "At this size that reading means ρ = ${num(rho)} Ω·mm²/m. " +
+                                    "80/20 is 1.09, 60/16 1.11, 70/30 1.18, A1 1.45. " +
+                                    "A small thickness error moves this a lot; use a magnet too."
+                            )
+                        }
+                    }
                 }
 
                 Panel("Setup") {
-                    ChipRow(Setup.values().toList(), setup, { it.label }) { setup = it }
+                    val setups = Setup.values().filter { shape == Shape.ROUND || it != Setup.COIL }
+                    ChipRow(setups, setup, { it.label }) { setup = it }
                     when (setup) {
-                        Setup.STRAIGHT -> Note("Bare wire stretched level in still air.")
+                        Setup.STRAIGHT -> {
+                            Note("Bare wire stretched level in still air.")
+                            if (shape == Shape.RIBBON) {
+                                Note(
+                                    "Toaster elements are usually designed for 20-40 W/in² (3.1-6.2 W/cm²). " +
+                                        "You are at ${num(op.surfaceLoad * 6.4516)} W/in². " +
+                                        "Ribbon temperatures are estimates; a mica card is not modelled."
+                                )
+                            }
+                        }
                         Setup.FOAM -> Note(
                             "Shows idle temperature (not cutting). Foam pulls heat away while you cut. " +
                                 "Aim roughly ${units.temp(200.0)} to ${units.temp(300.0)} idle and ventilate."
@@ -197,6 +268,9 @@ fun AppScreen() {
                         Readout("VOLTS", num(need.volts), Modifier.weight(1f))
                         Readout("WATTS", num(need.watts), Modifier.weight(1f))
                     }
+                    if (shape == Shape.RIBBON) {
+                        Note("Ribbon can run hotter than estimated. Start about 30% under these amps and work up.")
+                    }
                     Chip("Apply to wire", false) {
                         if (drive == Drive.AMPS) amps = need.amps.coerceIn(0.05, 40.0)
                         else volts = need.volts.coerceIn(0.1, 120.0)
@@ -204,8 +278,18 @@ fun AppScreen() {
                 }
 
                 Panel("Resistance reference") {
-                    Chip(if (showTable) "Hide full table" else "Show all gauges", showTable) { showTable = !showTable }
-                    if (showTable) ReferenceTable(awg, units) { awg = it }
+                    Chip(if (showTable) "Hide full table" else "Show all sizes", showTable) { showTable = !showTable }
+                    if (showTable) {
+                        if (shape == Shape.ROUND) {
+                            ReferenceTable("AWG", (14..40).map { "$it" to cfg.copy(awg = it) }, awg.toString(), units) {
+                                awg = it.awg
+                            }
+                        } else {
+                            val rows = RibbonWidths.map { num(it) to cfg.copy(widthMm = it) }
+                            Note("Width in mm at ${units.size(thicknessMm)} thick.")
+                            ReferenceTable("mm", rows, num(widthMm), units) { widthMm = it.widthMm }
+                        }
+                    }
                 }
             }
         }
@@ -216,6 +300,7 @@ fun AppScreen() {
 private fun Header(
     cfg: WireConfig,
     op: OperatingPoint,
+    hot: OperatingPoint?,
     report: SafetyReport,
     units: Units,
     onTemp: () -> Unit,
@@ -245,6 +330,10 @@ private fun Header(
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(color).padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
+        if (hot != null) {
+            val worst = if (hot.melts) "burning out" else units.temp(hot.tempC)
+            Note("Ribbon estimate. Could reach $worst; the safety rating assumes that.", levelColor(report.level))
+        }
         Row(Modifier.fillMaxWidth()) {
             Readout("HEAT OUT", "${num(op.watts)} W", Modifier.weight(1.2f))
             Readout("CURRENT", "${num(op.amps)} A", Modifier.weight(1f))
@@ -252,12 +341,13 @@ private fun Header(
             Readout("OHMS HOT", num(op.ohmsHot), Modifier.weight(1f))
         }
         val perLength = if (units.imperial) "${num(op.wattsPerMeter * M_PER_FT)} W/ft" else "${num(op.wattsPerMeter)} W/m"
-        Note("$perLength · ${num(op.surfaceLoad)} W/cm² surface · ${num(op.ohmsCold)} Ω cold")
+        val load = if (units.imperial) "${num(op.surfaceLoad * 6.4516)} W/in²" else "${num(op.surfaceLoad)} W/cm²"
+        Note("$perLength · $load surface · ${num(op.ohmsCold)} Ω cold")
     }
 }
 
 @Composable
-private fun AlloyRow(alloy: Alloy, awg: Int, selected: Boolean, units: Units, onClick: () -> Unit) {
+private fun AlloyRow(alloy: Alloy, wire: WireConfig, selected: Boolean, units: Units, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -272,31 +362,36 @@ private fun AlloyRow(alloy: Alloy, awg: Int, selected: Boolean, units: Units, on
             Text("${alloy.note} · max ${units.temp(alloy.maxServiceC)}", color = Dim, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("${num(alloy.ohmsPerFoot(awg))} Ω/ft", color = Bright, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
-            Text("${num(alloy.ohmsPerMeter(awg))} Ω/m", color = Dim, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+            Text("${num(wire.ohmsPerFoot())} Ω/ft", color = Bright, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+            Text("${num(wire.ohmsPerMeter())} Ω/m", color = Dim, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
         }
     }
 }
 
 @Composable
-private fun ReferenceTable(selected: Int, units: Units, onSelect: (Int) -> Unit) {
-    val unit = if (units.imperial) "Ω/ft" else "Ω/m"
-    Note("$unit at room temperature. Tap a row to use that gauge.")
+private fun ReferenceTable(
+    heading: String,
+    rows: List<Pair<String, WireConfig>>,
+    selected: String,
+    units: Units,
+    onSelect: (WireConfig) -> Unit
+) {
+    Note("Calculated ${units.resistanceUnit} at room temperature. Tap a row to use that size.")
     Row(Modifier.fillMaxWidth()) {
-        listOf("AWG", "80/20", "70/30", "60/16", "A1").forEach {
+        listOf(heading, "80/20", "70/30", "60/16", "A1").forEach {
             Text(it, color = Dim, fontSize = 11.sp, modifier = Modifier.weight(1f))
         }
     }
-    for (gauge in 14..40) {
+    rows.forEach { (name, wire) ->
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(if (gauge == selected) Maroon else Color.Transparent)
-                .clickable { onSelect(gauge) }
+                .background(if (name == selected) Maroon else Color.Transparent)
+                .clickable { onSelect(wire) }
                 .padding(vertical = 4.dp)
         ) {
-            val cells = listOf("$gauge") + Alloy.values().map {
-                num(if (units.imperial) it.ohmsPerFoot(gauge) else it.ohmsPerMeter(gauge))
+            val cells = listOf(name) + Alloy.values().map {
+                num(units.perLength(wire.copy(alloy = it, measuredOhmsPerM = null).ohmsPerMeter()))
             }
             cells.forEach {
                 Text(it, color = Bright, fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
@@ -315,12 +410,23 @@ private fun ChartPanel(
     units: Units,
     onPick: (Double) -> Unit
 ) {
+    // A measured reading belongs to one size and alloy, so comparisons across those use calculated values.
+    val calculated = cfg.copy(measuredOhmsPerM = null)
+    val round = cfg.shape == Shape.ROUND
     val series: List<Pair<String, WireConfig>> = when (compare) {
-        Compare.NONE -> listOf("${cfg.awg} AWG ${cfg.alloy.label}" to cfg)
-        Compare.GAUGE -> listOf(cfg.awg - 4, cfg.awg - 2, cfg.awg, cfg.awg + 2)
-            .filter { it in 14..40 }
-            .map { "$it AWG" to cfg.copy(awg = it) }
-        Compare.ALLOY -> Alloy.values().map { it.label to cfg.copy(alloy = it) }
+        Compare.NONE -> listOf(
+            (if (round) "${cfg.awg} AWG " else "${num(cfg.widthMm)}×${num(cfg.thicknessMm)} mm ") + cfg.alloy.label to cfg
+        )
+        Compare.GAUGE -> if (round) {
+            listOf(cfg.awg - 4, cfg.awg - 2, cfg.awg, cfg.awg + 2)
+                .filter { it in 14..40 }
+                .map { "$it AWG" to calculated.copy(awg = it) }
+        } else {
+            listOf(0.5, 1.0, 1.5, 2.0).map {
+                "${num(cfg.widthMm * it)} mm wide" to calculated.copy(widthMm = cfg.widthMm * it)
+            }
+        }
+        Compare.ALLOY -> Alloy.values().map { it.label to calculated.copy(alloy = it) }
         Compare.LENGTH -> listOf(0.5, 1.0, 2.0).map { units.length(cfg.lengthM * it) to cfg.copy(lengthM = cfg.lengthM * it) }
     }
     // Sweep temperature once per wire; each temperature gives its own amps, volts and watts.
@@ -335,7 +441,9 @@ private fun ChartPanel(
 
     val here = if (byAmps) op.amps else op.volts
     // Axis steps in coarse jumps so it holds still while scrubbing.
-    val selectedIndex = series.indexOfFirst { it.second == cfg }.coerceAtLeast(0)
+    val selectedIndex = series
+        .indexOfFirst { it.second.copy(measuredOhmsPerM = cfg.measuredOhmsPerM) == cfg }
+        .coerceAtLeast(0)
     val serviceEnd = sweeps[selectedIndex].lastOrNull { it.tempC <= cfg.alloy.maxServiceC }
     val natural = if (serviceEnd == null) 1.0 else if (byAmps) serviceEnd.amps else serviceEnd.volts
     var xMax = niceCeil(natural)
@@ -377,6 +485,9 @@ private fun ChartPanel(
     Note((if (plot == Plot.TEMP) "Temperature (${if (units.fahrenheit) "°F" else "°C"})" else "Watts") +
         " vs " + (if (byAmps) "current" else "voltage") + ". Tap or drag sideways to set it.")
     curves.forEach { Note("━ ${it.label}", it.color) }
+    if (cfg.measuredOhmsPerM != null && (compare == Compare.ALLOY || compare == Compare.GAUGE)) {
+        Note("These lines use calculated resistance, so the dot (your reading) may sit off them.")
+    }
     if (compare == Compare.LENGTH && byAmps && plot == Plot.TEMP) {
         Note("The lines overlap on purpose: at a fixed current, length doesn't change temperature. Check the Watts view.")
     }
