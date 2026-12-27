@@ -52,7 +52,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-private enum class Drive(val label: String) { AMPS("Set amps"), VOLTS("Set volts") }
+/** Which of the two linked values stays put when the wire changes: the one last touched. */
+private enum class Drive { AMPS, VOLTS }
 
 private enum class Compare(val label: String) {
     NONE("Just this"), GAUGE("Sizes"), ALLOY("Alloys"), LENGTH("Lengths")
@@ -90,6 +91,8 @@ fun AppScreen() {
     var shape by rememberSaveable { mutableStateOf(Shape.ROUND) }
     var widthMm by rememberSaveable { mutableDoubleStateOf(1.0) }
     var thicknessMm by rememberSaveable { mutableDoubleStateOf(0.1) }
+    var sourceName by rememberSaveable { mutableStateOf("") }
+    var showSources by rememberSaveable { mutableStateOf(false) }
     var useMeasured by rememberSaveable { mutableStateOf(false) }
     var measuredOhmsM by rememberSaveable { mutableDoubleStateOf(11.6) }
 
@@ -122,20 +125,38 @@ fun AppScreen() {
                 if (!pinned) header()
 
                 Panel("Power input") {
-                    ChipRow(Drive.values().toList(), drive, { it.label }) { next ->
-                        // Carry the operating point across so the wire doesn't jump.
-                        if (next != drive) {
-                            if (next == Drive.VOLTS) volts = op.volts.coerceIn(0.1, 120.0)
-                            else amps = op.amps.coerceIn(0.05, 40.0)
-                            drive = next
+                    Note("Volts and amps are locked together by the wire's resistance. Move either one and the other follows.")
+                    Scrubber("Voltage", op.volts, 0.1..120.0, "${num(op.volts)} V", {
+                        volts = it
+                        drive = Drive.VOLTS
+                        sourceName = ""
+                    }, log = true, typedUnit = "V")
+                    Scrubber("Current", op.amps, 0.05..100.0, "${num(op.amps)} A", {
+                        amps = it
+                        drive = Drive.AMPS
+                        sourceName = ""
+                    }, log = true, typedUnit = "A")
+                    Note(
+                        if (drive == Drive.VOLTS) "Holding volts: change the wire and the amps follow."
+                        else "Holding amps: change the wire and the volts follow."
+                    )
+                    Scrubber("Max amps your power source can give", supplyMax, 0.002..1000.0, "${num(supplyMax)} A", {
+                        supplyMax = it
+                        sourceName = ""
+                    }, log = true, typedUnit = "A")
+                    Note("This doesn't change the wire. It only sets the overload warning.")
+                }
+
+                Panel("Batteries & power sources") {
+                    Chip(if (showSources) "Hide chart" else "Show chart", showSources) { showSources = !showSources }
+                    if (showSources) {
+                        SourceChart(cfg, sourceName) { source ->
+                            sourceName = source.name
+                            drive = Drive.VOLTS
+                            volts = source.volts
+                            supplyMax = source.maxAmps
                         }
                     }
-                    if (drive == Drive.AMPS) {
-                        Scrubber("Current", amps, 0.05..40.0, "${num(amps)} A", { amps = it }, log = true, typedUnit = "A")
-                    } else {
-                        Scrubber("Voltage", volts, 0.1..120.0, "${num(volts)} V", { volts = it }, log = true, typedUnit = "V")
-                    }
-                    Scrubber("Supply / battery limit", supplyMax, 0.5..40.0, "${num(supplyMax)} A", { supplyMax = it }, step = 0.5, typedUnit = "A")
                 }
 
                 Panel("Wire") {
@@ -251,7 +272,7 @@ fun AppScreen() {
                     Note("Compare:")
                     ChipRow(Compare.values().toList(), compare, { it.label }) { compare = it }
                     ChartPanel(cfg, op, drive == Drive.AMPS, compare, plot, units) { x ->
-                        if (drive == Drive.AMPS) amps = x.coerceIn(0.05, 40.0) else volts = x.coerceIn(0.1, 120.0)
+                        if (drive == Drive.AMPS) amps = x.coerceIn(0.05, 100.0) else volts = x.coerceIn(0.1, 120.0)
                     }
                 }
 
@@ -272,7 +293,7 @@ fun AppScreen() {
                         Note("Ribbon can run hotter than estimated. Start about 30% under these amps and work up.")
                     }
                     Chip("Apply to wire", false) {
-                        if (drive == Drive.AMPS) amps = need.amps.coerceIn(0.05, 40.0)
+                        if (drive == Drive.AMPS) amps = need.amps.coerceIn(0.05, 100.0)
                         else volts = need.volts.coerceIn(0.1, 120.0)
                     }
                 }
@@ -314,7 +335,7 @@ private fun Header(
             Gap()
             Chip(if (units.imperial) "ft" else "m", false, onLength)
         }
-        WireView(cfg, op, Modifier.fillMaxWidth().height(120.dp))
+        WireView(cfg, op, Modifier.fillMaxWidth().height(90.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (op.melts) "BURNS OUT" else units.temp(op.tempC),
@@ -330,9 +351,13 @@ private fun Header(
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(color).padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
+        report.hazards.firstOrNull()?.let {
+            val more = if (report.hazards.size > 1) " (+${report.hazards.size - 1} more below)" else ""
+            Note(it.text + more, color)
+        }
         if (hot != null) {
             val worst = if (hot.melts) "burning out" else units.temp(hot.tempC)
-            Note("Ribbon estimate. Could reach $worst; the safety rating assumes that.", levelColor(report.level))
+            Note("Ribbon estimate. Could reach $worst; the rating assumes that.")
         }
         Row(Modifier.fillMaxWidth()) {
             Readout("HEAT OUT", "${num(op.watts)} W", Modifier.weight(1.2f))

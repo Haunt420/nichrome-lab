@@ -2,6 +2,7 @@ package com.haunt.nichrome
 
 import com.haunt.nichrome.physics.Alloy
 import com.haunt.nichrome.physics.Level
+import com.haunt.nichrome.physics.POWER_SOURCES
 import com.haunt.nichrome.physics.Setup
 import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.physics.WireConfig
@@ -130,6 +131,21 @@ class PhysicsTest {
         assertTrue("hot case ${worst.tempC}", worst.tempC >= 645.0)
         assertTrue(solveForCurrent(cfg, 2.89).tempC < worst.tempC)
         assertTrue(hotCase(WireConfig()) == null)
+    }
+
+    @Test
+    fun powerSourcesAreSane() {
+        assertTrue(POWER_SOURCES.size > 20)
+        assertTrue(POWER_SOURCES.map { it.name }.toSet().size == POWER_SOURCES.size)
+        assertTrue(POWER_SOURCES.all { it.volts in 0.1..120.0 && it.maxAmps in 0.002..1000.0 })
+    }
+
+    @Test
+    fun overloadedSourceRaisesDanger() {
+        val cfg = WireConfig()
+        val op = solveForVoltage(cfg, 1.5)
+        assertEquals(Level.DANGER, assess(cfg, op, op.amps * 0.9).level)
+        assertTrue(assess(cfg, op, 10.0).level < Level.DANGER)
     }
 
     @Test

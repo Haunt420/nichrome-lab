@@ -67,7 +67,7 @@ fun WireView(cfg: WireConfig, op: OperatingPoint, modifier: Modifier = Modifier)
     Canvas(modifier) {
         val left = 22.dp.toPx()
         val right = size.width - 22.dp.toPx()
-        val mid = size.height * 0.62f
+        val mid = size.height * 0.6f
         val color = glowColor(op.tempC)
         // Thicker drawing for thicker gauge (14 AWG thickest, 40 thinnest).
         val ribbon = cfg.shape == Shape.RIBBON
@@ -78,7 +78,7 @@ fun WireView(cfg: WireConfig, op: OperatingPoint, modifier: Modifier = Modifier)
         }
 
         if (cfg.setup == Setup.INSULATED) {
-            val half = (14f + cfg.insulationMm.toFloat() * 0.5f).dp.toPx()
+            val half = (12f + cfg.insulationMm.toFloat() * 0.36f).dp.toPx()
             drawRoundRect(
                 Color(0x55B9A98F),
                 topLeft = Offset(left + 16.dp.toPx(), mid - half),

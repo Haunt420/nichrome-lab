@@ -37,9 +37,9 @@ fun assess(cfg: WireConfig, op: OperatingPoint, supplyMaxAmps: Double): SafetyRe
     when {
         op.amps > supplyMaxAmps -> add(
             Level.DANGER,
-            "Draws more than your supply/battery limit. Overheating or battery venting risk."
+            "Draws ${amps(op.amps)}; your source tops out at ${amps(supplyMaxAmps)}. It can overheat, sag or vent."
         )
-        op.amps > supplyMaxAmps * 0.8 -> add(Level.CAUTION, "Within 20% of your supply/battery limit.")
+        op.amps > supplyMaxAmps * 0.8 -> add(Level.CAUTION, "Within 20% of your source's max amps.")
     }
     if (op.ohmsCold < 0.5) add(Level.CAUTION, "Under 0.5 ohm: close to a dead short for batteries.")
 
@@ -71,3 +71,5 @@ fun assess(cfg: WireConfig, op: OperatingPoint, supplyMaxAmps: Double): SafetyRe
     val worst = hazards.maxOfOrNull { it.level } ?: Level.SAFE
     return SafetyReport(worst, hazards.sortedByDescending { it.level })
 }
+
+private fun amps(a: Double): String = String.format(java.util.Locale.US, if (a < 1) "%.3f A" else "%.1f A", a)
