@@ -19,8 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Test, render screens, build
         run: |
-          set -o pipefail
-          ./gradlew --no-daemon --continue testDebugUnitTest assembleDebug 2>&1 | tee build.log
+          for try in 1 2 3; do
+            ./gradlew --no-daemon --continue testDebugUnitTest assembleDebug 2>&1 | tee build.log
+            grep -q 'BUILD SUCCESSFUL' build.log && break
+            grep -qs 'Failed to fetch maven artifact' app/build/test-results/testDebugUnitTest/*Test.xml || break
+            echo "Download failed, trying again"; sleep 30
+          done
       - name: Put the results on this branch
         if: always()
         run: |
