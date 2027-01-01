@@ -13,17 +13,17 @@ data class Units(val fahrenheit: Boolean, val imperial: Boolean) {
 
     fun tempFrom(value: Double): Double = if (fahrenheit) (value - 32) * 5 / 9 else value
 
+    /** Imperial lengths are always inches, never decimal feet. */
     fun length(m: Double): String = if (imperial) {
-        val ft = m / M_PER_FT
-        if (ft < 1) "${num(ft * 12)} in" else "${num(ft)} ft"
+        "${tick(m / M_PER_IN)} in"
     } else {
         if (m < 1) "${num(m * 100)} cm" else "${num(m)} m"
     }
 
-    /** Number typed by the user (ft or m) to metres. */
-    fun lengthFrom(value: Double): Double = if (imperial) value * M_PER_FT else value
+    /** Number typed by the user (in or m) to metres. */
+    fun lengthFrom(value: Double): Double = if (imperial) value * M_PER_IN else value
 
-    val lengthUnit: String get() = if (imperial) "ft" else "m"
+    val lengthUnit: String get() = if (imperial) "in" else "m"
 
     /** Ribbon width or thickness, in the preferred unit first. */
     fun size(mm: Double): String {

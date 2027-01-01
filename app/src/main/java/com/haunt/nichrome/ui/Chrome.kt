@@ -58,7 +58,7 @@ fun Header(units: Units, onTemp: () -> Unit, onLength: () -> Unit) {
             Text(if (units.fahrenheit) "°F" else "°C", style = Type.body, color = Bright)
         }
         DeckButton(onLength, Modifier.size(40.dp, 32.dp), description = "Length unit") {
-            Text(if (units.imperial) "ft" else "m", style = Type.body, color = Bright)
+            Text(if (units.imperial) "in" else "m", style = Type.body, color = Bright)
         }
     }
 }

@@ -237,6 +237,7 @@ fun SliderBlock(
     log: Boolean = false,
     step: Double? = null,
     nudge: ((Double, Int) -> Double)? = null,
+    snap: ((Double) -> Double)? = null,
     tag: String? = null,
     gap: Dp = 8.dp,
     typedUnit: String = "",
@@ -287,7 +288,8 @@ fun SliderBlock(
                 title,
                 { fraction ->
                     val raw = valueAt(fraction, range, log)
-                    onChange(if (step != null) (Math.round(raw / step) * step).coerceIn(range) else raw)
+                    val next = snap?.invoke(raw) ?: if (step != null) Math.round(raw / step) * step else raw
+                    onChange(next.coerceIn(range))
                 },
                 Modifier.weight(1f)
             )
