@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,10 +58,25 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlin.math.min
+
+// ---------------------------------------------------------------- text
+
+/**
+ * Gives one line of text the height its style asks for. Compose won't shrink below a font's own
+ * metrics, and Saira Condensed's are very tall, so the box is set here and the text centred in it.
+ */
+fun Modifier.lineBox(height: TextUnit): Modifier = layout { measurable, constraints ->
+    val text = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val box = height.roundToPx()
+    layout(text.width, box) { text.place(0, (box - text.height) / 2) }
+}
 
 // ---------------------------------------------------------------- icons
 
@@ -236,7 +252,7 @@ fun SliderBlock(
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = Type.section, color = Bright, maxLines = 1)
+            Text(title, style = Type.section, color = Bright, maxLines = 1, modifier = Modifier.lineBox(22.sp))
             if (tag != null) {
                 Text(
                     tag,
@@ -354,7 +370,7 @@ fun DeckDialog(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(title, style = Type.section, color = Bright)
+            Text(title, style = Type.section, color = Bright, modifier = Modifier.lineBox(22.sp))
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -318,7 +318,7 @@ private fun SourceList(state: LabState, cfg: WireConfig, modifier: Modifier) {
                         .clickable(role = Role.Button) { typing = true },
                     contentAlignment = Alignment.Center
                 ) {
-                    val own = if (state.sourceName.isEmpty()) " (now ${ampsText(state.supplyMax)})" else ""
+                    val own = if (state.sourceName.isEmpty()) " (now ${limitText(state.supplyMax)})" else ""
                     Text("Set my own max amps$own", style = Type.body, color = Arc)
                 }
             }
@@ -326,6 +326,7 @@ private fun SourceList(state: LabState, cfg: WireConfig, modifier: Modifier) {
                 Text(
                     "The amps and heat beside each source are for your wire, before battery sag. " +
                         "Series cells add volts, not amps; parallel adds amps, only with matched cells. " +
+                        "A LiPo label limit is capacity in Ah × C rating. " +
                         "Rules of thumb and label figures are not guarantees.",
                     style = Type.small,
                     color = Dim,
@@ -366,7 +367,7 @@ private fun SourceRow(row: SourceRowData, units: Units, selected: Boolean, onCli
     ) {
         Column(Modifier.weight(1f)) {
             Text(source.name, style = Type.body, color = if (selected) Arc else Bright, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${tick(source.volts)} V · ${ampsText(source.maxAmps)} max · $extra", style = Type.small, color = Dim, maxLines = 2)
+            Text("${tick(source.volts)} V · ${limitText(source.maxAmps)} max · $extra", style = Type.small, color = Dim, maxLines = 2)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(status.label, style = Type.small, color = color, maxLines = 1)

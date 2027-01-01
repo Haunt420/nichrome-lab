@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,15 +51,15 @@ fun AppScreen(state: LabState = rememberLabState()) {
                 val room = maxHeight
                 val pageScrolls = room < 520.dp
                 // The coil stage gives up height first on smaller screens.
-                val stage = if (pageScrolls) 72.dp else (room - 610.dp).coerceIn(56.dp, 112.dp)
+                // On a screen too short for everything (landscape), the readouts matter more than the art.
+                val stage = if (pageScrolls) 0.dp else (room - 610.dp).coerceIn(56.dp, 112.dp)
                 val short = room < 660.dp
                 CompositionLocalProvider(LocalPageScrolls provides pageScrolls) {
-                    val page = if (pageScrolls) {
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    } else {
-                        Modifier.fillMaxSize()
+                    val column = Modifier.widthIn(max = 600.dp).fillMaxSize()
+                    val page = if (pageScrolls) column.verticalScroll(rememberScrollState()) else column
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        Column(page) { Page(state, reading, stage, short) }
                     }
-                    Column(page) { Page(state, reading, stage, short) }
                 }
             }
             TabBar(state.tab) { state.tab = it }
@@ -77,7 +79,7 @@ private fun ColumnScope.Page(state: LabState, reading: Reading, stage: Dp, short
         CompactTemp(reading, units, openSafety)
     } else {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-            CoilStage(reading.cfg, reading.op, Modifier.fillMaxWidth().height(stage))
+            if (stage > 0.dp) CoilStage(reading.cfg, reading.op, Modifier.fillMaxWidth().height(stage))
             TempRow(reading, units, short, openSafety)
             Box(Modifier.padding(top = 4.dp)) { HazardBar(reading.report, openSafety) }
         }

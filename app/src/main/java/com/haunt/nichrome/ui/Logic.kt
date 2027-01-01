@@ -83,6 +83,9 @@ fun sourceStatus(draw: Double, maxAmps: Double): SourceStatus = when {
 
 fun ampsText(a: Double): String = if (a < 0.1) "${tick(a * 1000)} mA" else "${num(a)} A"
 
+/** A rated limit, without padding zeros: 15 A, 4 mA. */
+fun limitText(a: Double): String = if (a < 0.1) "${tick(a * 1000)} mA" else "${tick(a)} A"
+
 /** A number with no padding zeros: 6, 12.5, 0.004. */
 fun tick(v: Double): String {
     if (v == v.roundToLong().toDouble()) return v.roundToLong().toString()

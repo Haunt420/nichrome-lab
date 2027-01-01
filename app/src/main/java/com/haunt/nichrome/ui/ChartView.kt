@@ -99,7 +99,8 @@ fun Chart(
             )
             if (line.label.isNotEmpty()) {
                 val label = measurer.measure(line.label, style.copy(color = line.color))
-                drawText(label, topLeft = Offset(left + 4.dp.toPx(), sy(line.y) - label.size.height))
+                // On the right, clear of the curves' crowded start.
+                drawText(label, topLeft = Offset(left + width - label.size.width - 4.dp.toPx(), sy(line.y) - label.size.height))
             }
         }
 

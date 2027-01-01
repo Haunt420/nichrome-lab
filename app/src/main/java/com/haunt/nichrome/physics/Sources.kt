@@ -42,9 +42,9 @@ val POWER_SOURCES: List<PowerSource> = listOf(
     PowerSource(LITHIUM, "18650 Samsung 35E", 3.6, 8.0, Basis.DATASHEET),
     PowerSource(LITHIUM, "18650 Samsung 30Q", 3.6, 15.0, Basis.DATASHEET),
     PowerSource(LITHIUM, "18650 Samsung 25R", 3.6, 20.0, Basis.DATASHEET),
-    PowerSource(LITHIUM, "18650 Molicel P28A", 3.6, 25.0, Basis.ROUGH, "Sheet says 35 A, runs hot there"),
-    PowerSource(LITHIUM, "21700 Molicel P42A", 3.6, 30.0, Basis.ROUGH, "Sheet says 45 A, runs hot there"),
-    PowerSource(LITHIUM, "3S LiPo 2200 mAh 25C", 11.1, 55.0, Basis.LABEL, "mAh/1000 x C; often optimistic"),
+    PowerSource(LITHIUM, "18650 Molicel P28A", 3.6, 25.0, Basis.ROUGH, "Sheet 35 A, runs hot"),
+    PowerSource(LITHIUM, "21700 Molicel P42A", 3.6, 30.0, Basis.ROUGH, "Sheet 45 A, runs hot"),
+    PowerSource(LITHIUM, "3S LiPo 2200 mAh 25C", 11.1, 55.0, Basis.LABEL, "Often optimistic"),
 
     PowerSource(BIG, "12 V 7 Ah sealed lead-acid", 12.6, 21.0, Basis.DATASHEET, "105 A for 5 s"),
     PowerSource(BIG, "12 V LiFePO4 100 Ah", 12.8, 100.0, Basis.DATASHEET, "BMS limit varies"),
