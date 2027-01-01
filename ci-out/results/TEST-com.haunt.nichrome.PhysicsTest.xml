@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.PhysicsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-01T00:40:22" hostname="ip-10-0-135-140" time="0.047">
+<testsuite name="com.haunt.nichrome.PhysicsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-01T00:44:48" hostname="runnervmee2he" time="0.048">
   <properties/>
-  <testcase name="lengthDoesNotChangeTemperatureAtFixedCurrent" classname="com.haunt.nichrome.PhysicsTest" time="0.017"/>
-  <testcase name="ribbonRunsCoolerThanRoundWireOfSameSection" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>
-  <testcase name="coilRunsHotterThanStraight" classname="com.haunt.nichrome.PhysicsTest" time="0.002"/>
-  <testcase name="overloadedSourceRaisesDanger" classname="com.haunt.nichrome.PhysicsTest" time="0.013"/>
-  <testcase name="measuredResistanceReplacesCalculated" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>
+  <testcase name="lengthDoesNotChangeTemperatureAtFixedCurrent" classname="com.haunt.nichrome.PhysicsTest" time="0.019"/>
+  <testcase name="ribbonRunsCoolerThanRoundWireOfSameSection" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
+  <testcase name="coilRunsHotterThanStraight" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
+  <testcase name="overloadedSourceRaisesDanger" classname="com.haunt.nichrome.PhysicsTest" time="0.01"/>
+  <testcase name="measuredResistanceReplacesCalculated" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
   <testcase name="resistancePerFootMatchesDatasheet" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>
-  <testcase name="powerSourcesAreSane" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
-  <testcase name="coilCurrentIsCloseToPublishedTable" classname="com.haunt.nichrome.PhysicsTest" time="0.006"/>
+  <testcase name="powerSourcesAreSane" classname="com.haunt.nichrome.PhysicsTest" time="0.002"/>
+  <testcase name="coilCurrentIsCloseToPublishedTable" classname="com.haunt.nichrome.PhysicsTest" time="0.008"/>
   <testcase name="currentAndVoltageModesAgree" classname="com.haunt.nichrome.PhysicsTest" time="0.002"/>
-  <testcase name="ribbonResistanceUsesEdgeAllowance" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
-  <testcase name="ribbonHotCaseCoversPublishedDesignTable" classname="com.haunt.nichrome.PhysicsTest" time="0.002"/>
+  <testcase name="ribbonResistanceUsesEdgeAllowance" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>
+  <testcase name="ribbonHotCaseCoversPublishedDesignTable" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
   <testcase name="straightWireCurrentMatchesPublishedTable" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>
   <testcase name="safetyLevelsEscalate" classname="com.haunt.nichrome.PhysicsTest" time="0.001"/>
   <testcase name="shorterWireRunsHotterAtFixedVoltage" classname="com.haunt.nichrome.PhysicsTest" time="0.0"/>

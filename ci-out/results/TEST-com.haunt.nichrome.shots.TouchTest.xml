@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="5" skipped="0" failures="2" errors="0" timestamp="2027-01-01T00:40:31" hostname="ip-10-0-135-140" time="121.454">
+<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="5" skipped="0" failures="2" errors="0" timestamp="2027-01-01T00:45:44" hostname="runnervmee2he" time="30.774">
   <properties/>
-  <testcase name="pickingASourceAndBack" classname="com.haunt.nichrome.shots.TouchTest" time="0.349"/>
-  <testcase name="buttonsTabsAndSliders" classname="com.haunt.nichrome.shots.TouchTest" time="0.155"/>
-  <testcase name="typingAValue" classname="com.haunt.nichrome.shots.TouchTest" time="60.454">
-    <failure message="androidx.test.espresso.AppNotIdleException: Compose did not get idle after 520157 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed ." type="androidx.test.espresso.AppNotIdleException">androidx.test.espresso.AppNotIdleException: Compose did not get idle after 520157 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
+  <testcase name="pickingASourceAndBack" classname="com.haunt.nichrome.shots.TouchTest" time="0.186"/>
+  <testcase name="buttonsTabsAndSliders" classname="com.haunt.nichrome.shots.TouchTest" time="0.081"/>
+  <testcase name="typingAValue" classname="com.haunt.nichrome.shots.TouchTest" time="15.209">
+    <failure message="androidx.test.espresso.AppNotIdleException: Compose did not get idle after 155049 attempts in 15 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed ." type="androidx.test.espresso.AppNotIdleException">androidx.test.espresso.AppNotIdleException: Compose did not get idle after 155049 attempts in 15 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
 	at androidx.test.espresso.AppNotIdleException.create(AppNotIdleException.java:11)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:55)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:48)
@@ -63,8 +63,8 @@
 	at java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)
 </failure>
   </testcase>
-  <testcase name="meterDialog" classname="com.haunt.nichrome.shots.TouchTest" time="60.35">
-    <failure message="androidx.test.espresso.AppNotIdleException: Compose did not get idle after 319475 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed ." type="androidx.test.espresso.AppNotIdleException">androidx.test.espresso.AppNotIdleException: Compose did not get idle after 319475 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
+  <testcase name="meterDialog" classname="com.haunt.nichrome.shots.TouchTest" time="15.196">
+    <failure message="androidx.test.espresso.AppNotIdleException: Compose did not get idle after 95197 attempts in 15 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed ." type="androidx.test.espresso.AppNotIdleException">androidx.test.espresso.AppNotIdleException: Compose did not get idle after 95197 attempts in 15 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
 	at androidx.test.espresso.AppNotIdleException.create(AppNotIdleException.java:11)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:55)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:48)
@@ -123,7 +123,7 @@
 	at java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)
 </failure>
   </testcase>
-  <testcase name="setupAndSafetySheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.146"/>
+  <testcase name="setupAndSafetySheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.102"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
