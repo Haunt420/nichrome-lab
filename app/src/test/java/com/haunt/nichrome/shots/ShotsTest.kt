@@ -39,7 +39,7 @@ class ShotsTest {
     }
 
     @Test fun power() = shot("01-power") {}
-    @Test fun wire() = shot("02-wire") { tab = Tab.WIRE }
+    @Test fun wire() = shot("02-wire") { tab = Tab.WIRE; lengthM = 17 * 0.0254 }
     @Test fun ribbon() = shot("03-wire-ribbon") { tab = Tab.WIRE; changeShape(Shape.RIBBON) }
     @Test fun coil() = shot("04-setup-coil") { tab = Tab.SETUP; setup = Setup.COIL }
     @Test fun insulated() = shot("05-setup-insulated") { tab = Tab.SETUP; setup = Setup.INSULATED; insulation = Insulation.FIREBRICK }

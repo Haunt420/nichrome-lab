@@ -1,19 +1,14 @@
 package com.haunt.nichrome.shots
 
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.haunt.nichrome.physics.Setup
-import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.ui.AppScreen
 import com.haunt.nichrome.ui.Drive
 import com.haunt.nichrome.ui.LabState
@@ -93,30 +88,19 @@ class TouchTest {
         assertFalse(state.showSafety)
     }
 
+    // Popups with a text box can't be driven here: Robolectric never goes idle with any of them.
     @Test
-    fun meterDialog() {
+    fun lengthInInches() {
         start()
         tap("Wire")
-        tap("Use meter Ω")
-        rule.onNode(isDialog()).captureRoboImage("build/shots/15-meter.png")
-        rule.onNode(hasSetTextAction()).performTextReplacement("2.5")
+        rule.onNodeWithContentDescription("More LENGTH").performClick(); settle()
+        assertEquals(12.5 * 0.0254, state.lengthM, 1e-9)
+        rule.onNodeWithText("12.5 in").assertExists()
+        rule.onNodeWithContentDescription("LENGTH").performSemanticsAction(SemanticsActions.SetProgress) { it(0.45f) }
         settle()
-        tap("Use it")
-        assertTrue(state.useMeasured)
-        assertEquals(2.5 / 0.3048, state.measuredOhmsM, 0.001)
-        tap("Ribbon")
-        assertEquals(Shape.RIBBON, state.shape)
-        assertFalse(state.useMeasured)
-    }
-
-    @Test
-    fun typingAValue() {
-        start()
-        rule.onNodeWithText("2.00 A").performClick(); settle()
-        rule.onNode(isDialog()).captureRoboImage("build/shots/16-type.png")
-        rule.onNode(hasSetTextAction()).performTextReplacement("3,5")
-        settle()
-        tap("Set")
-        assertEquals(3.5, state.amps, 0.001)
+        val inches = state.lengthM / 0.0254
+        assertEquals("$inches is on a half inch", Math.round(inches * 2).toDouble(), inches * 2, 1e-6)
+        rule.onNodeWithContentDescription("Length unit").performClick(); settle()
+        assertFalse(state.imperial)
     }
 }
