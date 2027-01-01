@@ -3,7 +3,7 @@
 Offline Android app showing how current (or voltage) turns into heat in resistance wire.
 
 - Alloys: NiCr 80/20, NiCr 70/30, NiCr 60/16, Kanthal A1, with Ω/ft and Ω/m beside the picker
-- 14-40 AWG round wire or flat ribbon (width × thickness), 1 in to 49 ft, amps or volts drive
+- 14-40 AWG round wire or flat ribbon (width × thickness), 1 to 600 in, amps or volts drive
 - Optional measured cold resistance in place of the calculated value
 - Linked volts and amps sliders, plus a chart of battery and power source current limits
 - Setups: straight, coil, foam cutter, insulated

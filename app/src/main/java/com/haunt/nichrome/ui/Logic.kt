@@ -10,6 +10,7 @@ import com.haunt.nichrome.physics.hotCase
 import com.haunt.nichrome.physics.solveForCurrent
 import com.haunt.nichrome.physics.solveForVoltage
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.log10
@@ -18,10 +19,13 @@ import kotlin.math.roundToLong
 
 // Screen logic with no Android or Compose in it, so it can be unit tested.
 
+const val M_PER_IN = 0.0254
+
 val VOLTS_RANGE = 0.1..120.0
 val AMPS_RANGE = 0.05..100.0
 val SUPPLY_RANGE = 0.002..1000.0
-val LENGTH_RANGE = 0.025..15.0
+/** 1 to 600 inches. */
+val LENGTH_RANGE = 0.0254..15.24
 val WIDTH_RANGE = 0.2..6.0
 val THICKNESS_RANGE = 0.04..0.6
 val MEASURED_RANGE = 0.05..500.0
@@ -71,6 +75,32 @@ fun computeReading(cfg: WireConfig, drive: Drive, amps: Double, volts: Double, s
     val hot = hotCase(cfg)?.let { solve(it) }
     val rated = if (hot == null) op else op.copy(tempC = hot.tempC, melts = hot.melts)
     return Reading(cfg, op, hot, assess(cfg, rated, supplyMax))
+}
+
+/** [m] in inches, without the float noise that would put 6.0 below 6. */
+private fun toInches(m: Double): Double = Math.round(m / M_PER_IN * 1e6) / 1e6
+
+/** Quarter inches on short pieces, half inches up to 4 ft, whole inches beyond. */
+private fun inchStep(inches: Double): Double = when {
+    inches < 6 -> 0.25
+    inches < 48 -> 0.5
+    else -> 1.0
+}
+
+/** Where a dragged length lands, so the slider gives cuttable sizes. Typed values are not snapped. */
+fun snapLength(m: Double): Double {
+    val inches = toInches(m)
+    val step = inchStep(inches)
+    return Math.round(inches / step) * step * M_PER_IN
+}
+
+/** The next inch step above (+1) or below (-1) [m]. */
+fun nudgeLength(m: Double, direction: Int): Double {
+    val inches = toInches(m)
+    val step = inchStep(inches)
+    val at = inches / step
+    val next = if (direction > 0) floor(at + 1e-6) + 1 else ceil(at - 1e-6) - 1
+    return next * step * M_PER_IN
 }
 
 enum class SourceStatus(val label: String) { OK("can supply"), CLOSE("close to limit"), OVER("overloaded") }

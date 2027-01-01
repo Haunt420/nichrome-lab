@@ -218,7 +218,9 @@ fun WireTab(state: LabState, reading: Reading) {
         }
         SliderBlock(
             "LENGTH", units.length(state.lengthM), Arc, state.lengthM, LENGTH_RANGE, { state.lengthM = it },
-            log = true, gap = 4.dp, typedUnit = units.lengthUnit, typed = units::lengthFrom
+            log = true, gap = 4.dp, typedUnit = units.lengthUnit, typed = units::lengthFrom,
+            nudge = if (units.imperial) ::nudgeLength else null,
+            snap = if (units.imperial) ::snapLength else null
         )
         if (!round) {
             val same = sqrt(4 * cfg.crossSectionMm2 / PI)

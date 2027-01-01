@@ -15,6 +15,8 @@ import com.haunt.nichrome.ui.computeReading
 import com.haunt.nichrome.ui.divisionsFor
 import com.haunt.nichrome.ui.fractionOf
 import com.haunt.nichrome.ui.limitText
+import com.haunt.nichrome.ui.nudgeLength
+import com.haunt.nichrome.ui.snapLength
 import com.haunt.nichrome.ui.niceCeil
 import com.haunt.nichrome.ui.sourceStatus
 import com.haunt.nichrome.ui.tick
@@ -62,6 +64,19 @@ class ScreenLogicTest {
         assertEquals("0.004", tick(0.004))
         assertEquals("15 A", limitText(15.0))
         assertEquals("4 mA", limitText(0.004))
+    }
+
+    @Test
+    fun lengthsAreInInches() {
+        val inch = 0.0254
+        assertEquals("17 in", units.length(17 * inch))
+        assertEquals("12 in", units.length(0.3048))
+        assertEquals("17.3 in", units.length(units.lengthFrom(17.3)))
+        assertEquals(17.0 * inch, snapLength(16.9 * inch), 1e-9)
+        assertEquals(17.5 * inch, nudgeLength(17.0 * inch, 1), 1e-9)
+        assertEquals(16.5 * inch, nudgeLength(17.0 * inch, -1), 1e-9)
+        assertEquals(17.5 * inch, nudgeLength(17.3 * inch, 1), 1e-9)
+        assertEquals(5.5 * inch, nudgeLength(6.0 * inch, -1), 1e-9)
     }
 
     @Test
