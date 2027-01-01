@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.ScreenLogicTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-01T00:44:48" hostname="runnervmee2he" time="0.009">
+<testsuite name="com.haunt.nichrome.ScreenLogicTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-01T05:28:13" hostname="ip-10-0-131-120" time="0.013">
   <properties/>
-  <testcase name="chartMarksExactlyOneSeriesAsYours" classname="com.haunt.nichrome.ScreenLogicTest" time="0.006"/>
+  <testcase name="chartMarksExactlyOneSeriesAsYours" classname="com.haunt.nichrome.ScreenLogicTest" time="0.01"/>
   <testcase name="ribbonReadingRatesTheHotterCase" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="gaugeComparisonStaysInRange" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
-  <testcase name="sliderPositionRoundTrips" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="axisEndsAreRound" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
-  <testcase name="sourceStatusThresholds" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
+  <testcase name="gaugeComparisonStaysInRange" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
+  <testcase name="sliderPositionRoundTrips" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
+  <testcase name="axisEndsAreRound" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
+  <testcase name="sourceStatusThresholds" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
   <testcase name="straightWireReading" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
+  <testcase name="lengthsAreInInches" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
