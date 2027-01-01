@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-01T05:34:18" hostname="runnervmtxfie" time="0.74">
+<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-01T05:36:51" hostname="runnervmtxfie" time="0.931">
   <properties/>
-  <testcase name="pickingASourceAndBack" classname="com.haunt.nichrome.shots.TouchTest" time="0.263"/>
-  <testcase name="buttonsTabsAndSliders" classname="com.haunt.nichrome.shots.TouchTest" time="0.165"/>
-  <testcase name="lengthInInches" classname="com.haunt.nichrome.shots.TouchTest" time="0.124"/>
-  <testcase name="setupAndSafetySheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.187"/>
+  <testcase name="pickingASourceAndBack" classname="com.haunt.nichrome.shots.TouchTest" time="0.304"/>
+  <testcase name="buttonsTabsAndSliders" classname="com.haunt.nichrome.shots.TouchTest" time="0.203"/>
+  <testcase name="lengthInInches" classname="com.haunt.nichrome.shots.TouchTest" time="0.188"/>
+  <testcase name="setupAndSafetySheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.236"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
