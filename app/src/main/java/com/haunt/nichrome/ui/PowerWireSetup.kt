@@ -163,7 +163,7 @@ fun WireTab(state: LabState, reading: Reading) {
     val round = cfg.shape == Shape.ROUND
     var metering by remember { mutableStateOf(false) }
 
-    TabColumn(8.dp) {
+    TabColumn(if (round) 8.dp else 6.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Segmented(
                 listOf(Shape.ROUND, Shape.RIBBON),
@@ -227,7 +227,7 @@ fun WireTab(state: LabState, reading: Reading) {
             val nearest = (14..40).minByOrNull { abs(diameterM(it) * 1000 - same) } ?: 24
             val surface = cfg.heatDiameterM * 1000 / same
             Text(
-                "Section is close to $nearest AWG, with ${num(surface)}× the surface, so it runs cooler.",
+                "Like $nearest AWG with ${num(surface)}× the surface, so it runs cooler.",
                 style = Type.small,
                 color = Dim
             )
