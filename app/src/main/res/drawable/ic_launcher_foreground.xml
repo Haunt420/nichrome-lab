@@ -3,10 +3,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- arc -->
     <path
-        android:pathData="M26,54 L34,54 L39,38 L47,70 L54,38 L62,70 L69,38 L74,54 L82,54"
-        android:strokeColor="#FF4A3D"
+        android:pathData="M28,52 L36,40 L43,47 L52,33 L59,44 L68,36 L80,52"
+        android:strokeColor="#FF3DD6FF"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <!-- bolt -->
+    <path
+        android:pathData="M58,44 L46,62 L53,62 L50,76 L64,56 L56,56 Z"
+        android:fillColor="#FFFFD60A" />
+    <!-- wire -->
+    <path
+        android:pathData="M28,74 L42,74 M66,74 L80,74"
+        android:strokeColor="#FFFF7A1A"
         android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeLineCap="round" />
 </vector>

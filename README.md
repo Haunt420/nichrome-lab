@@ -7,7 +7,9 @@ Offline Android app showing how current (or voltage) turns into heat in resistan
 - Optional measured cold resistance in place of the calculated value
 - Linked volts and amps sliders, plus a chart of battery and power source current limits
 - Setups: straight, coil, foam cutter, insulated
-- Live wire glow, scrubbers, comparison chart, target-temperature solver, safety rating
+- One fixed screen: heat, safety rating and volts/amps/watts/ohms stay on top, with five tabs below (Power, Wire, Setup, Chart, Tables)
+- Animated coil stage, comparison chart, a target-heat slider linked to volts and amps, safety notes sheet
+- Fonts: Chakra Petch and Saira Condensed (SIL Open Font License, texts in `app/src/main/assets/licenses/`)
 
 ## Get the APK
 
