@@ -14,6 +14,7 @@ import com.haunt.nichrome.ui.chartSeries
 import com.haunt.nichrome.ui.computeReading
 import com.haunt.nichrome.ui.divisionsFor
 import com.haunt.nichrome.ui.fractionOf
+import com.haunt.nichrome.ui.limitText
 import com.haunt.nichrome.ui.niceCeil
 import com.haunt.nichrome.ui.sourceStatus
 import com.haunt.nichrome.ui.tick
@@ -59,6 +60,8 @@ class ScreenLogicTest {
         assertEquals("6", tick(6.0))
         assertEquals("1.5", tick(1.5))
         assertEquals("0.004", tick(0.004))
+        assertEquals("15 A", limitText(15.0))
+        assertEquals("4 mA", limitText(0.004))
     }
 
     @Test

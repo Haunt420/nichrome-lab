@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.haunt.nichrome.physics.Alloy
 import com.haunt.nichrome.physics.Insulation
 import com.haunt.nichrome.physics.M_PER_FT
@@ -129,9 +130,9 @@ private fun SourceCard(state: LabState) {
             Text(source?.name ?: "No power source picked", style = Type.body, color = Bright, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (source != null) {
-                    "${tick(source.volts)} V, gives up to ${ampsText(source.maxAmps)} (${source.basis.label})"
+                    "${tick(source.volts)} V, gives up to ${limitText(source.maxAmps)} (${source.basis.label})"
                 } else {
-                    "Assuming it gives up to ${ampsText(state.supplyMax)}"
+                    "Assuming it gives up to ${limitText(state.supplyMax)}"
                 },
                 style = Type.small,
                 color = Dim,
@@ -250,13 +251,13 @@ private fun AlloyTile(
     Choice(selected, onClick, modifier) {
         if (compact) {
             Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(shortName(alloy), style = Type.section, color = name, maxLines = 1)
+                Text(shortName(alloy), style = Type.section, color = name, maxLines = 1, modifier = Modifier.lineBox(22.sp))
                 Text(num(ohms), style = Type.body, color = Bright, maxLines = 1)
             }
         } else {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(alloy.label, style = Type.section, color = name, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(alloy.label, style = Type.section, color = name, maxLines = 1, modifier = Modifier.weight(1f).lineBox(22.sp))
                     Text("max ${units.tempValue(alloy.maxServiceC).roundToInt()}°", style = Type.small, color = Dim, maxLines = 1)
                 }
                 Text("${num(ohms)} ${units.resistanceUnit}", style = Type.readout, color = Bright, maxLines = 1)
@@ -350,7 +351,7 @@ fun SetupTab(state: LabState, reading: Reading) {
         when (state.setup) {
             Setup.COIL -> {
                 SliderBlock(
-                    "CORE DIAMETER", "${num(state.coilId)} mm", Arc, state.coilId, 1.0..25.0, { state.coilId = it },
+                    "CORE DIAMETER", "${tick((state.coilId * 10).roundToInt() / 10.0)} mm", Arc, state.coilId, 1.0..25.0, { state.coilId = it },
                     step = 0.1, gap = 4.dp, typedUnit = "mm"
                 )
                 SliderBlock(
@@ -407,7 +408,7 @@ fun SetupTab(state: LabState, reading: Reading) {
                 val turns = cfg.lengthM * 1000 / sqrt(around * around + along * along)
                 Text(
                     "About ${num(turns)} turns, coil ${units.length(turns * along / 1000)} long.\n" +
-                        "Heat is fitted to a 1/8″ core at 2× spacing. Core size changes geometry only.",
+                        "Heat fit is for a 1/8″ core; size only changes length.",
                     style = Type.small,
                     color = Dim
                 )

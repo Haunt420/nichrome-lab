@@ -53,7 +53,7 @@ fun Header(units: Units, onTemp: () -> Unit, onLength: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Glyph(Icons.Bolt, Volt, Modifier.size(20.dp, 24.dp))
-        Text("NICHROME LAB", style = Type.mark, color = Bright, maxLines = 1, modifier = Modifier.weight(1f))
+        Text("NICHROME LAB", style = Type.mark, color = Bright, maxLines = 1, modifier = Modifier.weight(1f).lineBox(24.sp))
         DeckButton(onTemp, Modifier.size(40.dp, 32.dp), description = "Temperature unit") {
             Text(if (units.fahrenheit) "°F" else "°C", style = Type.body, color = Bright)
         }
@@ -86,15 +86,15 @@ fun TempRow(reading: Reading, units: Units, short: Boolean, onRating: () -> Unit
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
             if (op.melts) {
-                Text("BURNS OUT", style = Type.temp.copy(fontSize = 40.sp, lineHeight = if (short) 60.sp else 76.sp), color = Crit, maxLines = 1)
+                Text("BURNS OUT", style = Type.temp.copy(fontSize = 40.sp), color = Crit, maxLines = 1, modifier = Modifier.lineBox(if (short) 60.sp else 76.sp))
             } else {
                 val size = if (short) 60.sp else 76.sp
-                Text(degrees(op.tempC, units), style = Type.temp.copy(fontSize = size, lineHeight = size), color = Bright, maxLines = 1)
+                Text(degrees(op.tempC, units), style = Type.temp.copy(fontSize = size), color = Bright, maxLines = 1, modifier = Modifier.lineBox(size))
                 Text(
                     if (units.fahrenheit) "°F" else "°C",
                     style = Type.mark,
                     color = Arc,
-                    modifier = Modifier.padding(start = 6.dp, top = 8.dp)
+                    modifier = Modifier.padding(start = 6.dp, top = 8.dp).lineBox(24.sp)
                 )
             }
         }
@@ -103,7 +103,7 @@ fun TempRow(reading: Reading, units: Units, short: Boolean, onRating: () -> Unit
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(level.label, style = Type.mark, color = levelColor(level), maxLines = 1)
+            Text(level.label, style = Type.mark, color = levelColor(level), maxLines = 1, modifier = Modifier.lineBox(24.sp))
             Meter(level, 12.dp, Modifier.fillMaxWidth())
             reading.hot?.let {
                 val worst = if (it.melts) "burning out" else units.temp(it.tempC)
@@ -125,16 +125,17 @@ fun CompactTemp(reading: Reading, units: Units, onRating: () -> Unit) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
             Text(
                 if (op.melts) "BURNS OUT" else degrees(op.tempC, units),
-                style = Type.temp.copy(fontSize = 44.sp, lineHeight = 46.sp),
+                style = Type.temp.copy(fontSize = 44.sp),
                 color = if (op.melts) Crit else Bright,
-                maxLines = 1
+                maxLines = 1,
+                modifier = Modifier.lineBox(46.sp)
             )
             if (!op.melts) {
-                Text(if (units.fahrenheit) "°F" else "°C", style = Type.section, color = Arc, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                Text(if (units.fahrenheit) "°F" else "°C", style = Type.section, color = Arc, modifier = Modifier.padding(start = 4.dp, top = 4.dp).lineBox(22.sp))
             }
         }
         Column(Modifier.width(144.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(level.label, style = Type.section, color = levelColor(level), maxLines = 1)
+            Text(level.label, style = Type.section, color = levelColor(level), maxLines = 1, modifier = Modifier.lineBox(22.sp))
             Meter(level, 8.dp, Modifier.fillMaxWidth())
         }
     }
@@ -260,8 +261,8 @@ fun SafetySheet(reading: Reading, units: Units, onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("SAFETY NOTES", style = Type.mark, color = Bright, modifier = Modifier.weight(1f))
-                    Text(report.level.label, style = Type.mark, color = color, textAlign = TextAlign.End)
+                    Text("SAFETY NOTES", style = Type.mark, color = Bright, modifier = Modifier.weight(1f).lineBox(24.sp))
+                    Text(report.level.label, style = Type.mark, color = color, textAlign = TextAlign.End, modifier = Modifier.lineBox(24.sp))
                 }
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
