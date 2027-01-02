@@ -43,7 +43,7 @@ fun Chart(
     val measurer = rememberTextMeasurer()
     val pick by rememberUpdatedState(onPick)
     val currentMax by rememberUpdatedState(xMax)
-    val style = Type.small.copy(color = Dim)
+    val style = Type.small.copy(color = Sage)
 
     Canvas(
         modifier
@@ -74,14 +74,14 @@ fun Chart(
 
         for (i in 0..4) {
             val y = yMax * i / 4
-            drawLine(Edge.copy(alpha = 0.6f), Offset(left, sy(y)), Offset(left + width, sy(y)), 1.dp.toPx())
+            drawLine(Bough.copy(alpha = 0.6f), Offset(left, sy(y)), Offset(left + width, sy(y)), 1.dp.toPx())
             val label = measurer.measure(tick(y), style)
             drawText(label, topLeft = Offset(left - label.size.width - 8.dp.toPx(), sy(y) - label.size.height / 2))
         }
         val divisions = divisionsFor(xMax)
         for (i in 0..divisions) {
             val x = xMax * i / divisions
-            drawLine(Edge.copy(alpha = 0.6f), Offset(sx(x), top), Offset(sx(x), top + height), 1.dp.toPx())
+            drawLine(Bough.copy(alpha = 0.6f), Offset(sx(x), top), Offset(sx(x), top + height), 1.dp.toPx())
             val ends = i == 0 || i == divisions
             val label = measurer.measure(tick(x) + if (ends) " $xUnit" else "", style)
             val xPos = (sx(x) - label.size.width / 2).coerceIn(left, (size.width - label.size.width).coerceAtLeast(left))
@@ -118,8 +118,8 @@ fun Chart(
 
         val mx = sx(marker.first.coerceIn(0.0, xMax))
         val my = sy(marker.second.coerceIn(0.0, yMax))
-        drawLine(Bright.copy(alpha = 0.45f), Offset(mx, top), Offset(mx, top + height), 1.dp.toPx())
-        drawCircle(Arc, 8.dp.toPx(), Offset(mx, my))
-        drawCircle(Bright, 5.dp.toPx(), Offset(mx, my))
+        drawLine(Cream.copy(alpha = 0.45f), Offset(mx, top), Offset(mx, top + height), 1.dp.toPx())
+        drawCircle(Pine, 8.dp.toPx(), Offset(mx, my))
+        drawCircle(Cream, 6.dp.toPx(), Offset(mx, my))
     }
 }
