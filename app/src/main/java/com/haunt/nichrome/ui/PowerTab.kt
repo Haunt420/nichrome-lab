@@ -97,7 +97,7 @@ private fun LengthHelper(state: LabState, reading: Reading, volts: Double) {
     val temp = reading.op.tempC
     val length = remember(cfg, temp, volts) { lengthFor(cfg, temp, volts) }
     val fits = length != null && abs(length - cfg.lengthM) < 0.002
-    val goal = "${units.temp(temp)} on ${num(volts)} V"
+    val goal = "${units.temp(temp)} on ${tick(volts)} V"
 
     Row(
         Modifier.fillMaxWidth().border(1.dp, Bough, Corner).heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),

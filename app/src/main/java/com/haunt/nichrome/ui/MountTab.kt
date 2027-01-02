@@ -112,8 +112,7 @@ fun MountTab(state: LabState, reading: Reading) {
                 val along = cfg.coilPitch * d
                 val turns = cfg.lengthM * 1000 / sqrt(around * around + along * along)
                 Text(
-                    "About ${num(turns)} turns, coil ${units.length(turns * along / 1000)} long. " +
-                        "Heat fit is for a 1/8″ core; size only changes length.",
+                    "About ${turns.roundToInt()} turns, ${units.length(turns * along / 1000)} long. Heat fit: 1/8″ core.",
                     style = Type.small,
                     color = Sage
                 )

@@ -93,9 +93,9 @@ fun AppScreen(state: LabState = rememberLabState()) {
                 val room = maxHeight
                 val pageScrolls = room < 500.dp
                 // A tighter result panel on small screens, and on the two busiest tab layouts.
-                val dense = room < 660.dp ||
+                val dense = room < 700.dp ||
                     (state.tab == Tab.WIRE && cfg.shape == Shape.RIBBON) ||
-                    (state.tab == Tab.MOUNT && cfg.setup == Setup.INSULATED)
+                    (state.tab == Tab.MOUNT && (cfg.setup == Setup.COIL || cfg.setup == Setup.INSULATED))
                 CompositionLocalProvider(LocalPageScrolls provides pageScrolls) {
                     val column = Modifier.widthIn(max = 600.dp).fillMaxSize()
                     val page = if (pageScrolls) column.verticalScroll(rememberScrollState()) else column
