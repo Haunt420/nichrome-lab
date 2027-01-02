@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:05:52" hostname="runnervmtxfie" time="1.85">
+<testsuite name="com.haunt.nichrome.shots.TouchTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:09:04" hostname="runnervmtxfie" time="1.82">
   <properties/>
-  <testcase name="pickingASource" classname="com.haunt.nichrome.shots.TouchTest" time="0.354"/>
-  <testcase name="allSizesSheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.266"/>
-  <testcase name="tabsAndWire" classname="com.haunt.nichrome.shots.TouchTest" time="0.326"/>
-  <testcase name="settingsAreKeptBetweenLaunches" classname="com.haunt.nichrome.shots.TouchTest" time="0.102"/>
-  <testcase name="holdingPlusKeepsStepping" classname="com.haunt.nichrome.shots.TouchTest" time="0.171"/>
-  <testcase name="powerModesAndCutLength" classname="com.haunt.nichrome.shots.TouchTest" time="0.281"/>
-  <testcase name="mountUnitsAndNotes" classname="com.haunt.nichrome.shots.TouchTest" time="0.348"/>
+  <testcase name="pickingASource" classname="com.haunt.nichrome.shots.TouchTest" time="0.303"/>
+  <testcase name="allSizesSheet" classname="com.haunt.nichrome.shots.TouchTest" time="0.255"/>
+  <testcase name="tabsAndWire" classname="com.haunt.nichrome.shots.TouchTest" time="0.346"/>
+  <testcase name="settingsAreKeptBetweenLaunches" classname="com.haunt.nichrome.shots.TouchTest" time="0.11"/>
+  <testcase name="holdingPlusKeepsStepping" classname="com.haunt.nichrome.shots.TouchTest" time="0.181"/>
+  <testcase name="powerModesAndCutLength" classname="com.haunt.nichrome.shots.TouchTest" time="0.286"/>
+  <testcase name="mountUnitsAndNotes" classname="com.haunt.nichrome.shots.TouchTest" time="0.339"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

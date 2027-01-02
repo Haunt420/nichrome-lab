@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.ScreenLogicTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:05:36" hostname="runnervmtxfie" time="0.04">
+<testsuite name="com.haunt.nichrome.ScreenLogicTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:08:48" hostname="runnervmtxfie" time="0.06">
   <properties/>
-  <testcase name="sourceLineSaysWhatIsShortFirst" classname="com.haunt.nichrome.ScreenLogicTest" time="0.008"/>
-  <testcase name="chartMarksExactlyOneSeriesAsYours" classname="com.haunt.nichrome.ScreenLogicTest" time="0.005"/>
-  <testcase name="ribbonReadingRatesTheHotterCase" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="wireIsSummedUpInOneLine" classname="com.haunt.nichrome.ScreenLogicTest" time="0.009"/>
+  <testcase name="sourceLineSaysWhatIsShortFirst" classname="com.haunt.nichrome.ScreenLogicTest" time="0.01"/>
+  <testcase name="chartMarksExactlyOneSeriesAsYours" classname="com.haunt.nichrome.ScreenLogicTest" time="0.004"/>
+  <testcase name="ribbonReadingRatesTheHotterCase" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
+  <testcase name="wireIsSummedUpInOneLine" classname="com.haunt.nichrome.ScreenLogicTest" time="0.01"/>
   <testcase name="aHeldTemperatureStaysPutWhenTheWireChanges" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
   <testcase name="meterReadingIsTakenAcrossTheLengthOnScreen" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
   <testcase name="gaugeComparisonStaysInRange" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="suggestedLengthReachesTheTemperatureOnThoseVolts" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="badSavedValuesCannotBreakTheApp" classname="com.haunt.nichrome.ScreenLogicTest" time="0.005"/>
+  <testcase name="suggestedLengthReachesTheTemperatureOnThoseVolts" classname="com.haunt.nichrome.ScreenLogicTest" time="0.004"/>
+  <testcase name="badSavedValuesCannotBreakTheApp" classname="com.haunt.nichrome.ScreenLogicTest" time="0.009"/>
   <testcase name="sliderPositionRoundTrips" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
   <testcase name="axisEndsAreRound" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="settingsSurviveARoundTrip" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="everyWarningHasAShortForm" classname="com.haunt.nichrome.ScreenLogicTest" time="0.004"/>
+  <testcase name="settingsSurviveARoundTrip" classname="com.haunt.nichrome.ScreenLogicTest" time="0.002"/>
+  <testcase name="everyWarningHasAShortForm" classname="com.haunt.nichrome.ScreenLogicTest" time="0.008"/>
   <testcase name="sourceStatusThresholds" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
-  <testcase name="straightWireReading" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
-  <testcase name="lengthsAreInInches" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
+  <testcase name="straightWireReading" classname="com.haunt.nichrome.ScreenLogicTest" time="0.0"/>
+  <testcase name="lengthsAreInInches" classname="com.haunt.nichrome.ScreenLogicTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
