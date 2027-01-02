@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,12 +60,26 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.min
+
+// ---------------------------------------------------------------- text
+
+/**
+ * Gives one line of text exactly [height] and centres it there. Compose won't shrink a line below
+ * the font's own metrics, which would cut the bottom off large numbers.
+ */
+fun Modifier.lineBox(height: TextUnit): Modifier = layout { measurable, constraints ->
+    val text = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val box = height.roundToPx()
+    layout(text.width, box) { text.place(0, (box - text.height) / 2) }
+}
 
 // ---------------------------------------------------------------- icons
 
@@ -132,7 +147,7 @@ object Icons {
     }
     val Foam = listOf(IconLayer("M4 2v16M28 2v16M4 6h24m-18 4h12v8H10z", stroke = 2f))
     val Insulated = listOf(
-        IconLayer("M3 3h26v14H3zm0 7h26", stroke = 2f),
+        IconLayer("M3 3h26v14H3zM3 10h26", stroke = 2f),
         IconLayer(circlePath(16f, 10f, 3f))
     )
 }

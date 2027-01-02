@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -44,13 +45,21 @@ import kotlin.math.roundToInt
 /** App name on the left; the wire being worked out on the right. Tap it to change the wire. */
 @Composable
 fun AppBar(summary: String, onWire: () -> Unit) {
+    // Narrow phones need smaller lettering to fit the name beside the wire.
+    val narrow = LocalConfiguration.current.screenWidthDp < 380
     Row(
         Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Glyph(Icons.Bolt, Copper, Modifier.size(20.dp))
-        Text("Nichrome Lab", style = Type.title, color = Cream, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(
+            "Nichrome Lab",
+            style = if (narrow) Type.title.copy(fontSize = 15.sp) else Type.title,
+            color = Cream,
+            maxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
         Row(
             Modifier
                 .height(40.dp)
@@ -61,7 +70,7 @@ fun AppBar(summary: String, onWire: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(summary, style = Type.action, color = Cream, maxLines = 1)
+            Text(summary, style = if (narrow) Type.action.copy(fontSize = 13.sp) else Type.action, color = Cream, maxLines = 1)
             Glyph(Icons.Chevron, Sage, Modifier.size(16.dp))
         }
     }
@@ -106,13 +115,14 @@ fun ResultPanel(reading: Reading, units: Units, short: Boolean, onNotes: () -> U
         Row(Modifier.fillMaxWidth().height(if (short) 58.dp else 72.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 if (op.melts) {
-                    Text("Burns out", style = Type.temp.copy(fontSize = 44.sp), color = Ember, maxLines = 1)
+                    Text("Burns out", style = Type.temp.copy(fontSize = 44.sp), color = Ember, maxLines = 1, modifier = Modifier.lineBox(52.sp))
                 } else {
                     Text(
                         degrees(op.tempC, units),
-                        style = if (short) Type.temp.copy(fontSize = 64.sp, lineHeight = 58.sp) else Type.temp,
+                        style = if (short) Type.temp.copy(fontSize = 64.sp) else Type.temp,
                         color = Cream,
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = Modifier.lineBox(if (short) 58.sp else 72.sp)
                     )
                     Column(Modifier.padding(start = 4.dp)) {
                         Text(if (units.fahrenheit) "°F" else "°C", style = Type.rating, color = Copper)
@@ -213,10 +223,10 @@ fun CompactResult(reading: Reading, units: Units, onNotes: () -> Unit) {
     ) {
         Text(
             if (op.melts) "Burns out" else units.temp(op.tempC),
-            style = Type.temp.copy(fontSize = 40.sp, lineHeight = 44.sp),
+            style = Type.temp.copy(fontSize = 40.sp),
             color = if (op.melts) Ember else Cream,
             maxLines = 1,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).lineBox(44.sp)
         )
         Rating(reading.report.level)
     }
