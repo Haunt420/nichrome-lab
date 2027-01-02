@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.haunt.nichrome.shots.ShotsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-01T05:36:37" hostname="runnervmtxfie" time="14.085">
+<testsuite name="com.haunt.nichrome.shots.ShotsTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:05:36" hostname="runnervmtxfie" time="15.662">
   <properties/>
-  <testcase name="sources" classname="com.haunt.nichrome.shots.ShotsTest" time="10.973"/>
-  <testcase name="melted" classname="com.haunt.nichrome.shots.ShotsTest" time="0.367"/>
-  <testcase name="ribbon" classname="com.haunt.nichrome.shots.ShotsTest" time="0.359"/>
-  <testcase name="safety" classname="com.haunt.nichrome.shots.ShotsTest" time="0.248"/>
-  <testcase name="tables" classname="com.haunt.nichrome.shots.ShotsTest" time="0.31"/>
-  <testcase name="coil" classname="com.haunt.nichrome.shots.ShotsTest" time="0.236"/>
-  <testcase name="foam" classname="com.haunt.nichrome.shots.ShotsTest" time="0.195"/>
-  <testcase name="wire" classname="com.haunt.nichrome.shots.ShotsTest" time="0.252"/>
-  <testcase name="insulated" classname="com.haunt.nichrome.shots.ShotsTest" time="0.192"/>
-  <testcase name="chart" classname="com.haunt.nichrome.shots.ShotsTest" time="0.252"/>
-  <testcase name="power" classname="com.haunt.nichrome.shots.ShotsTest" time="0.176"/>
-  <testcase name="threeButtonNav" classname="com.haunt.nichrome.shots.ShotsTest" time="0.195"/>
-  <testcase name="smallPhone" classname="com.haunt.nichrome.shots.ShotsTest" time="0.161"/>
-  <testcase name="landscape" classname="com.haunt.nichrome.shots.ShotsTest" time="0.166"/>
+  <testcase name="sources" classname="com.haunt.nichrome.shots.ShotsTest" time="11.386"/>
+  <testcase name="melted" classname="com.haunt.nichrome.shots.ShotsTest" time="0.345"/>
+  <testcase name="metric" classname="com.haunt.nichrome.shots.ShotsTest" time="0.284"/>
+  <testcase name="narrow" classname="com.haunt.nichrome.shots.ShotsTest" time="0.281"/>
+  <testcase name="ribbon" classname="com.haunt.nichrome.shots.ShotsTest" time="0.259"/>
+  <testcase name="safety" classname="com.haunt.nichrome.shots.ShotsTest" time="0.25"/>
+  <testcase name="amps" classname="com.haunt.nichrome.shots.ShotsTest" time="0.196"/>
+  <testcase name="coil" classname="com.haunt.nichrome.shots.ShotsTest" time="0.285"/>
+  <testcase name="foam" classname="com.haunt.nichrome.shots.ShotsTest" time="0.222"/>
+  <testcase name="temp" classname="com.haunt.nichrome.shots.ShotsTest" time="0.198"/>
+  <testcase name="wire" classname="com.haunt.nichrome.shots.ShotsTest" time="0.201"/>
+  <testcase name="insulated" classname="com.haunt.nichrome.shots.ShotsTest" time="0.19"/>
+  <testcase name="chart" classname="com.haunt.nichrome.shots.ShotsTest" time="0.203"/>
+  <testcase name="mount" classname="com.haunt.nichrome.shots.ShotsTest" time="0.198"/>
+  <testcase name="sizes" classname="com.haunt.nichrome.shots.ShotsTest" time="0.285"/>
+  <testcase name="volts" classname="com.haunt.nichrome.shots.ShotsTest" time="0.215"/>
+  <testcase name="threeButtonNav" classname="com.haunt.nichrome.shots.ShotsTest" time="0.182"/>
+  <testcase name="smallPhone" classname="com.haunt.nichrome.shots.ShotsTest" time="0.149"/>
+  <testcase name="landscape" classname="com.haunt.nichrome.shots.ShotsTest" time="0.174"/>
+  <testcase name="ribbonTemp" classname="com.haunt.nichrome.shots.ShotsTest" time="0.158"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
