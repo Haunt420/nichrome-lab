@@ -10,92 +10,83 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.haunt.nichrome.R
 import com.haunt.nichrome.physics.Level
 
-// Colour tokens, same names as the Subframe theme.
-val Ink = Color(0xFF05070D)
-val Deck = Color(0xFF0B1122)
-val Raised = Color(0xFF131C36)
-val Edge = Color(0xFF25365F)
-val Arc = Color(0xFF3DD6FF)
-val Surge = Color(0xFF2563FF)
-val Corona = Color(0xFFA77BFF)
-val Volt = Color(0xFFFFD60A)
-val Bright = Color(0xFFEAF4FF)
-val Dim = Color(0xFF93A5C9)
-val Safe = Color(0xFF3DF0A0)
-val Hot = Color(0xFFFF7A1A)
-val Crit = Color(0xFFFF2E63)
+// Copper and Pine. Same colours as the Subframe pages.
+val Pine = Color(0xFF10231D)
+val Needle = Color(0xFF1A332A)
+val Bough = Color(0xFF365247)
+val Cream = Color(0xFFF4EBDD)
+val Sage = Color(0xFFB4C4B8)
+val Copper = Color(0xFFE08F5A)
+val Safe = Color(0xFF8FD3A0)
+val Amber = Color(0xFFF2C14E)
+val Ember = Color(0xFFFF7A66)
 
-val Sharp = RoundedCornerShape(3.dp)
+val Corner = RoundedCornerShape(6.dp)
+val SmallCorner = RoundedCornerShape(4.dp)
 
+/** Safety colours. Always shown with an icon and the word, never on their own. */
 fun levelColor(level: Level): Color = when (level) {
     Level.SAFE -> Safe
-    Level.CAUTION -> Volt
-    Level.DANGER -> Hot
-    Level.CRITICAL -> Crit
+    Level.CAUTION -> Amber
+    Level.DANGER -> Ember
+    Level.CRITICAL -> Ember
 }
 
-private val Chakra = FontFamily(
-    Font(R.font.chakra_petch_medium, FontWeight.Medium),
-    Font(R.font.chakra_petch_semibold, FontWeight.SemiBold),
-    Font(R.font.chakra_petch_bold, FontWeight.Bold)
+private val Barlow = FontFamily(
+    Font(R.font.barlow_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_bold, FontWeight.Bold)
 )
 
-private val Saira = FontFamily(
-    Font(R.font.saira_condensed_extrabold, FontWeight.ExtraBold),
-    Font(R.font.saira_condensed_black, FontWeight.Black)
+private val Plex = FontFamily(
+    Font(R.font.plex_sans_regular, FontWeight.Normal),
+    Font(R.font.plex_sans_medium, FontWeight.Medium)
 )
 
-private fun style(
-    family: FontFamily,
-    size: Int,
-    line: Int,
-    weight: FontWeight,
-    spacing: Double = 0.0,
-    italic: Boolean = false
-) = TextStyle(
+private fun style(family: FontFamily, size: Int, line: Int, weight: FontWeight) = TextStyle(
     fontFamily = family,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
-    letterSpacing = spacing.em,
-    // Saira Condensed has no italic face, so Android slants it.
-    fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+    // Tabular figures, so numbers don't shuffle sideways while scrubbing.
+    fontFeatureSettings = if (family == Barlow) "tnum" else null,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 )
 
+/** Barlow for numbers and headings, Plex Sans for words. Nothing below 12 sp. */
 object Type {
-    val mark = style(Saira, 22, 24, FontWeight.Black, 0.02, italic = true)
-    val temp = style(Saira, 76, 76, FontWeight.Black, -0.01, italic = true)
-    val section = style(Saira, 18, 22, FontWeight.ExtraBold, 0.04, italic = true)
-    val readout = style(Chakra, 20, 24, FontWeight.Bold)
-    val body = style(Chakra, 14, 18, FontWeight.Medium)
-    val small = style(Chakra, 12, 16, FontWeight.Medium, 0.01)
+    val temp = style(Barlow, 80, 72, FontWeight.SemiBold)
+    val big = style(Barlow, 26, 30, FontWeight.SemiBold)
+    val rating = style(Barlow, 24, 28, FontWeight.SemiBold)
+    val value = style(Barlow, 22, 26, FontWeight.SemiBold)
+    val title = style(Barlow, 18, 24, FontWeight.SemiBold)
+    val label = style(Plex, 15, 20, FontWeight.Medium)
+    val action = style(Plex, 14, 20, FontWeight.Medium)
+    val body = style(Plex, 14, 20, FontWeight.Normal)
+    val small = style(Plex, 12, 16, FontWeight.Normal)
 }
 
 private val Scheme = darkColorScheme(
-    primary = Surge,
-    onPrimary = Bright,
-    background = Ink,
-    onBackground = Bright,
-    surface = Deck,
-    onSurface = Bright,
-    surfaceVariant = Raised,
-    onSurfaceVariant = Dim,
-    outline = Edge
+    primary = Copper,
+    onPrimary = Pine,
+    background = Pine,
+    onBackground = Cream,
+    surface = Needle,
+    onSurface = Cream,
+    surfaceVariant = Needle,
+    onSurfaceVariant = Sage,
+    outline = Bough
 )
 
 @Composable
 fun NichromeTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = Scheme) {
-        CompositionLocalProvider(LocalContentColor provides Bright, content = content)
+        CompositionLocalProvider(LocalContentColor provides Cream, content = content)
     }
 }

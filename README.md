@@ -2,14 +2,15 @@
 
 Offline Android app showing how current (or voltage) turns into heat in resistance wire.
 
-- Alloys: NiCr 80/20, NiCr 70/30, NiCr 60/16, Kanthal A1, with Ω/ft and Ω/m beside the picker
-- 14-40 AWG round wire or flat ribbon (width × thickness), 1 to 600 in, amps or volts drive
-- Optional measured cold resistance in place of the calculated value
-- Linked volts and amps sliders, plus a chart of battery and power source current limits
-- Setups: straight, coil, foam cutter, insulated
-- One fixed screen: heat, safety rating and volts/amps/watts/ohms stay on top, with five tabs below (Power, Wire, Setup, Chart, Tables)
-- Animated coil stage, comparison chart, a target-heat slider linked to volts and amps, safety notes sheet
-- Fonts: Chakra Petch and Saira Condensed (SIL Open Font License, texts in `app/src/main/assets/licenses/`)
+- Alloys: NiCr 80/20, NiCr 70/30, NiCr 60/16, Kanthal A1, each with its Ω/ft or Ω/m
+- 14-40 AWG round wire or flat ribbon (width × thickness), 1 to 600 in
+- Four tabs in the order you work: **Wire**, **Mount** (straight, coil, foam cutter, insulated), **Power**, **Chart**
+- Temperature, safety rating, a drawing of the wire and volts/amps/watts/ohms stay on screen
+- Set volts, set amps, or set a temperature; at a set temperature it says how long to cut the wire
+- Meter reading in plain ohms across your piece replaces the calculated resistance
+- Sheets for every size in every alloy, battery and supply current limits, and safety notes with a copy button
+- Settings are kept between launches
+- Copper and Pine theme; Barlow and IBM Plex Sans (SIL Open Font License, texts in `app/src/main/assets/licenses/`)
 
 ## Get the APK
 

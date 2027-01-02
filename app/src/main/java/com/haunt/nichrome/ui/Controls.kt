@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -36,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -45,7 +49,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,27 +59,12 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.min
-
-// ---------------------------------------------------------------- text
-
-/**
- * Gives one line of text the height its style asks for. Compose won't shrink below a font's own
- * metrics, and Saira Condensed's are very tall, so the box is set here and the text centred in it.
- */
-fun Modifier.lineBox(height: TextUnit): Modifier = layout { measurable, constraints ->
-    val text = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-    val box = height.roundToPx()
-    layout(text.width, box) { text.place(0, (box - text.height) / 2) }
-}
 
 // ---------------------------------------------------------------- icons
 
@@ -113,24 +101,31 @@ fun circlePath(cx: Float, cy: Float, r: Float) =
 object Icons {
     val Bolt = listOf(IconLayer("M14 1 3 14h7l-2 9L20 9h-7z"))
     val Wire = listOf(IconLayer("M2 14c2 0 3-8 5-8s2 12 4 12 2-12 4-12 2 12 4 12 2-4 3-4", stroke = 2f))
-    val Setup = listOf(
-        IconLayer("M4 6h16M4 12h16M4 18h16", stroke = 2f),
-        IconLayer(circlePath(9f, 6f, 2.5f)),
-        IconLayer(circlePath(16f, 12f, 2.5f)),
-        IconLayer(circlePath(7f, 18f, 2.5f))
-    )
+    val Mount = listOf(IconLayer("M3 5v14M21 5v14M3 12h18", stroke = 2f))
     val Chart = listOf(IconLayer("M3 3v18h18M6 17c5 0 8-3 13-12", stroke = 2f))
-    val Tables = listOf(IconLayer("M3 5h18v14H3zm0 5h18M3 15h18M9 5v14", stroke = 2f))
     val Battery = listOf(
-        IconLayer("M8 2h3v3H8zm5 0h3v3h-3zM6 6h12v16H6z"),
-        IconLayer("m13 9-4 6h3l-1 5 4-7h-3z", color = Ink)
+        IconLayer("M9 2h6v3H9zM6 6h12v16H6z"),
+        IconLayer("m13 9-4 6h3l-1 5 4-7h-3z", color = Needle)
     )
     val Warning = listOf(
         IconLayer("M12 3 2 21h20z"),
-        IconLayer("M11 10h2v5h-2zM11 17h2v2h-2z", color = Ink)
+        IconLayer("M11 10h2v5h-2zM11 17h2v2h-2z", color = Needle)
     )
+    val Stop = listOf(
+        IconLayer("M8 2h8l6 6v8l-6 6H8l-6-6V8z"),
+        IconLayer("M11 6h2v8h-2zM11 16h2v2h-2z", color = Needle)
+    )
+    val Check = listOf(
+        IconLayer(circlePath(12f, 12f, 10f)),
+        IconLayer("m7 12 3.5 3.5L17 9", stroke = 2.4f, color = Needle)
+    )
+    val Pencil = listOf(IconLayer("m4 20 1-5L16 4l4 4L9 19z", stroke = 2f))
+    val Chevron = listOf(IconLayer("m9 5 7 7-7 7", stroke = 2.4f))
+    val Minus = listOf(IconLayer("M5 12h14", stroke = 2.6f))
+    val Plus = listOf(IconLayer("M5 12h14M12 5v14", stroke = 2.6f))
+    val Close = listOf(IconLayer("M6 6l12 12M18 6 6 18", stroke = 2.4f))
 
-    // Setup tiles, drawn on a 32 x 20 grid.
+    // Mount tiles, drawn on a 32 x 20 grid.
     val Straight = listOf(IconLayer("M2 10h28M2 4v12M30 4v12", stroke = 2f))
     val Coil = listOf(8f, 13f, 18f, 23f).map {
         IconLayer("M${it - 3} 10a3 7 0 1 0 6 0a3 7 0 1 0 -6 0z", stroke = 2f)
@@ -146,27 +141,46 @@ object Icons {
 
 /** Flat outlined box that acts as a button. */
 @Composable
-fun DeckButton(
+fun PineButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    fill: Color = Deck,
-    line: Color = Edge,
+    fill: Color = Color.Transparent,
+    line: Color = Bough,
     lineWidth: Dp = 1.dp,
     description: String? = null,
     content: @Composable () -> Unit
 ) {
     Box(
         modifier
-            .clip(Sharp)
+            .clip(Corner)
             .background(fill)
-            .border(lineWidth, line, Sharp)
+            .border(lineWidth, line, Corner)
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description }),
         contentAlignment = Alignment.Center
     ) { content() }
 }
 
-/** A choice among a few. The picked one gets an arc outline. */
+/** A labelled button in one line. [filled] makes it the main action. */
+@Composable
+fun TextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    color: Color = Copper
+) {
+    PineButton(
+        onClick,
+        modifier.heightIn(min = 44.dp),
+        fill = if (filled) Copper else Color.Transparent,
+        line = if (filled) Copper else Bough
+    ) {
+        Text(text, style = Type.action, color = if (filled) Pine else color, maxLines = 1, modifier = Modifier.padding(horizontal = 12.dp))
+    }
+}
+
+/** A tile among a few choices. The picked one gets a copper outline. */
 @Composable
 fun Choice(
     selected: Boolean,
@@ -175,11 +189,11 @@ fun Choice(
     content: @Composable () -> Unit
 ) {
     val picked = selected
-    DeckButton(
+    PineButton(
         onClick = onClick,
         modifier = modifier.semantics { this.selected = picked },
-        fill = if (selected) Raised else Deck,
-        line = if (selected) Arc else Edge,
+        fill = if (selected) Needle else Color.Transparent,
+        line = if (selected) Copper else Bough,
         lineWidth = if (selected) 2.dp else 1.dp,
         content = content
     )
@@ -195,11 +209,10 @@ fun <T> Segmented(
 ) {
     Row(
         modifier
-            .height(46.dp)
-            .clip(Sharp)
-            .background(Deck)
-            .border(1.dp, Edge, Sharp)
-            .padding(5.dp)
+            .height(44.dp)
+            .clip(Corner)
+            .border(1.dp, Bough, Corner)
+            .padding(4.dp)
     ) {
         options.forEach { option ->
             val on = option == selected
@@ -207,13 +220,13 @@ fun <T> Segmented(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(Sharp)
-                    .background(if (on) Surge else Color.Transparent)
+                    .clip(SmallCorner)
+                    .background(if (on) Copper else Color.Transparent)
                     .clickable(role = Role.Tab) { onSelect(option) }
                     .semantics { this.selected = on },
                 contentAlignment = Alignment.Center
             ) {
-                Text(label(option), style = Type.body, color = if (on) Bright else Dim, maxLines = 1)
+                Text(label(option), style = Type.action, color = if (on) Pine else Sage, maxLines = 1)
             }
         }
     }
@@ -221,15 +234,53 @@ fun <T> Segmented(
 
 // ---------------------------------------------------------------- slider
 
+private const val HOLD_MS = 450L
+private const val REPEAT_MS = 90L
+
+/** A − or + that keeps stepping while it is held down. */
+@Composable
+private fun StepButton(icon: List<IconLayer>, description: String, size: Dp, onStep: () -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    val step by rememberUpdatedState(onStep)
+    // Set while a hold has been stepping, so letting go doesn't add one more.
+    val repeated = remember { BooleanArray(1) }
+    LaunchedEffect(interactions) {
+        interactions.interactions.collectLatest {
+            if (it is PressInteraction.Press) {
+                repeated[0] = false
+                delay(HOLD_MS)
+                while (true) {
+                    repeated[0] = true
+                    step()
+                    delay(REPEAT_MS)
+                }
+            } else if (it is PressInteraction.Cancel) {
+                repeated[0] = false
+            }
+        }
+    }
+    Box(
+        Modifier
+            .size(48.dp, size)
+            .clip(Corner)
+            .background(Needle)
+            .clickable(interactions, indication = androidx.compose.foundation.LocalIndication.current, role = Role.Button) {
+                if (!repeated[0]) step()
+                repeated[0] = false
+            }
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) { Glyph(icon, Cream, Modifier.size(22.dp)) }
+}
+
 /**
- * Titled slider with -/+ nudges and tap-the-value-to-type.
+ * Titled slider with -/+ steps and a value that can be tapped and typed.
  * [typed] converts the number typed in the shown unit back to the stored unit.
  */
 @Composable
 fun SliderBlock(
     title: String,
     display: String,
-    color: Color,
     value: Double,
     range: ClosedFloatingPointRange<Double>,
     onChange: (Double) -> Unit,
@@ -238,12 +289,13 @@ fun SliderBlock(
     step: Double? = null,
     nudge: ((Double, Int) -> Double)? = null,
     snap: ((Double) -> Double)? = null,
-    tag: String? = null,
-    gap: Dp = 8.dp,
+    detail: String? = null,
+    compact: Boolean = false,
     typedUnit: String = "",
     typed: (Double) -> Double = { it }
 ) {
     var editing by remember { mutableStateOf(false) }
+    val trackHeight = if (compact) 44.dp else 48.dp
 
     fun move(direction: Int) {
         val next = nudge?.invoke(value, direction)
@@ -251,51 +303,39 @@ fun SliderBlock(
         onChange(next.coerceIn(range))
     }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = Type.section, color = Bright, maxLines = 1, modifier = Modifier.lineBox(22.sp))
-            if (tag != null) {
-                Text(
-                    tag,
-                    style = Type.small,
-                    color = Arc,
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .background(Raised, Sharp)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
-            Text(
-                display,
-                style = Type.readout,
-                color = color,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp)
+            Text(title, style = Type.label, color = Cream, maxLines = 1, modifier = Modifier.weight(1f))
+            Row(
+                Modifier
+                    .height(if (compact) 30.dp else 36.dp)
+                    .clip(Corner)
+                    .border(1.dp, Bough, Corner)
                     .clickable(onClickLabel = "Type a value for $title") { editing = true }
-            )
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(display, style = Type.value, color = Cream, maxLines = 1)
+                if (detail != null) {
+                    Text(detail, style = Type.small, color = Sage, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Glyph(Icons.Pencil, Sage, Modifier.size(14.dp))
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DeckButton({ move(-1) }, Modifier.size(44.dp), description = "Less $title") {
-                Text("−", style = Type.readout, color = Bright)
-            }
+            StepButton(Icons.Minus, "Less $title", trackHeight) { move(-1) }
             Track(
                 fractionOf(value, range, log),
-                color,
                 title,
                 { fraction ->
                     val raw = valueAt(fraction, range, log)
                     val next = snap?.invoke(raw) ?: if (step != null) Math.round(raw / step) * step else raw
                     onChange(next.coerceIn(range))
                 },
-                Modifier.weight(1f)
+                Modifier.weight(1f).height(trackHeight)
             )
-            DeckButton({ move(1) }, Modifier.size(44.dp), description = "More $title") {
-                Text("+", style = Type.readout, color = Bright)
-            }
+            StepButton(Icons.Plus, "More $title", trackHeight) { move(1) }
         }
     }
 
@@ -307,10 +347,11 @@ fun SliderBlock(
     }
 }
 
+private val ThumbSize = 28.dp
+
 @Composable
 private fun Track(
     fraction: Float,
-    color: Color,
     description: String,
     onFraction: (Float) -> Unit,
     modifier: Modifier
@@ -318,17 +359,16 @@ private fun Track(
     val set by rememberUpdatedState(onFraction)
     Canvas(
         modifier
-            .height(44.dp)
             .pointerInput(Unit) {
                 detectTapGestures { pos ->
-                    val thumb = 12.dp.toPx()
+                    val thumb = ThumbSize.toPx()
                     set(((pos.x - thumb / 2) / (size.width - thumb)).coerceIn(0f, 1f))
                 }
             }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, _ ->
                     change.consume()
-                    val thumb = 12.dp.toPx()
+                    val thumb = ThumbSize.toPx()
                     set(((change.position.x - thumb / 2) / (size.width - thumb)).coerceIn(0f, 1f))
                 }
             }
@@ -341,20 +381,21 @@ private fun Track(
                 }
             }
     ) {
-        val thumb = 12.dp.toPx()
-        val x = (size.width - thumb) * fraction
+        val radius = ThumbSize.toPx() / 2
+        val x = radius + (size.width - radius * 2) * fraction
         val bar = 8.dp.toPx()
         val top = (size.height - bar) / 2
-        drawRect(color, Offset(0f, top), Size(x, bar))
-        drawRect(Raised, Offset(x + thumb, top), Size((size.width - x - thumb).coerceAtLeast(0f), bar))
-        drawRect(Bright, Offset(x, (size.height - 32.dp.toPx()) / 2), Size(thumb, 32.dp.toPx()))
+        val round = CornerRadius(bar / 2)
+        drawRoundRect(Bough, Offset(0f, top), Size(size.width, bar), round)
+        drawRoundRect(Copper, Offset(0f, top), Size(x, bar), round)
+        drawCircle(Copper, radius, Offset(x, size.height / 2))
     }
 }
 
 // ---------------------------------------------------------------- dialogs
 
 @Composable
-fun DeckDialog(
+fun PineDialog(
     title: String,
     onDismiss: () -> Unit,
     confirm: String,
@@ -366,13 +407,13 @@ fun DeckDialog(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(Sharp)
-                .background(Deck)
-                .border(1.dp, Edge, Sharp)
+                .clip(Corner)
+                .background(Needle)
+                .border(1.dp, Bough, Corner)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(title, style = Type.section, color = Bright, modifier = Modifier.lineBox(22.sp))
+            Text(title, style = Type.title, color = Cream)
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -380,12 +421,8 @@ fun DeckDialog(
             )
             extra?.invoke()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DeckButton(onDismiss, Modifier.weight(1f).heightIn(min = 44.dp)) {
-                    Text("Cancel", style = Type.body, color = Dim)
-                }
-                DeckButton(onConfirm, Modifier.weight(1f).heightIn(min = 44.dp), fill = Surge, line = Surge) {
-                    Text(confirm, style = Type.body, color = Bright)
-                }
+                TextButton("Cancel", onDismiss, Modifier.weight(1f), color = Sage)
+                TextButton(confirm, onConfirm, Modifier.weight(1f), filled = true)
             }
         }
     }
@@ -400,23 +437,23 @@ fun NumberField(value: TextFieldValue, onValue: (TextFieldValue) -> Unit, unit: 
         value = value,
         onValueChange = onValue,
         singleLine = true,
-        textStyle = Type.readout.copy(color = Bright),
-        cursorBrush = SolidColor(Arc),
+        textStyle = Type.value.copy(color = Cream),
+        cursorBrush = SolidColor(Copper),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         decorationBox = { field ->
             Row(
                 Modifier
-                    .border(1.dp, Arc, Sharp)
-                    .background(Ink, Sharp)
+                    .border(1.dp, Copper, Corner)
+                    .background(Pine, Corner)
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.weight(1f)) { field() }
                 if (unit.isNotEmpty()) {
                     Spacer(Modifier.size(8.dp))
-                    Text(unit, style = Type.body, color = Dim)
+                    Text(unit, style = Type.body, color = Sage)
                 }
             }
         }
@@ -438,7 +475,7 @@ fun NumberDialog(
         parseNumber(field.text)?.let(onValue)
         onDismiss()
     }
-    DeckDialog(title, onDismiss, "Set", ::done) {
+    PineDialog(title, onDismiss, "Set", ::done) {
         NumberField(field, { field = it }, unit, ::done)
     }
 }

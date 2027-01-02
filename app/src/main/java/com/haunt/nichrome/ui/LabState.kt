@@ -1,56 +1,58 @@
 package com.haunt.nichrome.ui
 
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.haunt.nichrome.physics.Alloy
-import com.haunt.nichrome.physics.Insulation
-import com.haunt.nichrome.physics.M_PER_FT
+import androidx.compose.ui.platform.LocalContext
+import com.haunt.nichrome.physics.OperatingPoint
 import com.haunt.nichrome.physics.PowerSource
 import com.haunt.nichrome.physics.Setup
 import com.haunt.nichrome.physics.Shape
 import com.haunt.nichrome.physics.WireConfig
-import com.haunt.nichrome.physics.pointAtTemp
 
-/** Everything the user has chosen. Survives rotation and process death. */
-class LabState {
-    var tab by mutableStateOf(Tab.POWER)
-    var drive by mutableStateOf(Drive.AMPS)
-    var amps by mutableDoubleStateOf(2.0)
-    var volts by mutableDoubleStateOf(6.0)
-    var supplyMax by mutableDoubleStateOf(10.0)
-    var sourceName by mutableStateOf("")
+/** Everything the user has chosen. Survives rotation, process death and closing the app. */
+class LabState(settings: Settings = Settings()) {
+    var tab by mutableStateOf(settings.tab)
+    var drive by mutableStateOf(settings.drive)
+    var amps by mutableDoubleStateOf(settings.amps)
+    var volts by mutableDoubleStateOf(settings.volts)
+    var targetC by mutableDoubleStateOf(settings.targetC)
+    var supplyMax by mutableDoubleStateOf(settings.supplyMax)
+    var sourceName by mutableStateOf(settings.sourceName)
 
-    var shape by mutableStateOf(Shape.ROUND)
-    var alloy by mutableStateOf(Alloy.NICR80)
-    var awg by mutableIntStateOf(24)
-    var widthMm by mutableDoubleStateOf(1.0)
-    var thicknessMm by mutableDoubleStateOf(0.1)
-    var lengthM by mutableDoubleStateOf(M_PER_FT)
-    var useMeasured by mutableStateOf(false)
-    var measuredOhmsM by mutableDoubleStateOf(11.6)
+    var shape by mutableStateOf(settings.shape)
+    var alloy by mutableStateOf(settings.alloy)
+    var awg by mutableIntStateOf(settings.awg)
+    var widthMm by mutableDoubleStateOf(settings.widthMm)
+    var thicknessMm by mutableDoubleStateOf(settings.thicknessMm)
+    var lengthM by mutableDoubleStateOf(settings.lengthM)
+    var useMeasured by mutableStateOf(settings.useMeasured)
+    var measuredOhmsM by mutableDoubleStateOf(settings.measuredOhmsM)
 
-    var setup by mutableStateOf(Setup.STRAIGHT)
-    var coilId by mutableDoubleStateOf(3.2)
-    var pitch by mutableDoubleStateOf(2.0)
-    var insulation by mutableStateOf(Insulation.CERAMIC_FIBER)
-    var insulationMm by mutableDoubleStateOf(10.0)
-    var ambientC by mutableDoubleStateOf(20.0)
+    var setup by mutableStateOf(settings.setup)
+    var coilId by mutableDoubleStateOf(settings.coilId)
+    var pitch by mutableDoubleStateOf(settings.pitch)
+    var insulation by mutableStateOf(settings.insulation)
+    var insulationMm by mutableDoubleStateOf(settings.insulationMm)
+    var ambientC by mutableDoubleStateOf(settings.ambientC)
 
-    var fahrenheit by mutableStateOf(true)
-    var imperial by mutableStateOf(true)
-    var compare by mutableStateOf(Compare.NONE)
-    var plot by mutableStateOf(Plot.TEMP)
-    var tableView by mutableStateOf(TableView.OHMS)
+    var fahrenheit by mutableStateOf(settings.fahrenheit)
+    var imperial by mutableStateOf(settings.imperial)
+    var compare by mutableStateOf(settings.compare)
+    var plot by mutableStateOf(settings.plot)
+
+    // Not kept between launches.
+    var sheet by mutableStateOf(Sheet.NONE)
     /** Empty means "the group of the picked source". */
     var sourceGroup by mutableStateOf("")
-    var showSafety by mutableStateOf(false)
 
     val units: Units get() = Units(fahrenheit, imperial)
 
@@ -60,27 +62,45 @@ class LabState {
             shape, widthMm, thicknessMm, if (useMeasured) measuredOhmsM else null
         )
 
+    fun snapshot() = Settings(
+        tab, drive, amps, volts, targetC, supplyMax, sourceName, shape, alloy, awg, widthMm,
+        thicknessMm, lengthM, useMeasured, measuredOhmsM, setup, coilId, pitch, insulation,
+        insulationMm, ambientC, fahrenheit, imperial, compare, plot
+    )
+
     fun changeVolts(v: Double) {
         volts = v.coerceIn(VOLTS_RANGE)
         drive = Drive.VOLTS
-        sourceName = ""
     }
 
     fun changeAmps(a: Double) {
         amps = a.coerceIn(AMPS_RANGE)
         drive = Drive.AMPS
-        sourceName = ""
+    }
+
+    fun changeTarget(tempC: Double) {
+        targetC = tempC.coerceIn(targetRange(config))
+        drive = Drive.TEMP
+    }
+
+    /** Switch what is being set, starting from where the wire is now so nothing jumps. */
+    fun changeDrive(next: Drive, now: OperatingPoint, sourceVolts: Double?) {
+        if (next == drive) return
+        when (next) {
+            Drive.VOLTS -> volts = now.volts.coerceIn(VOLTS_RANGE)
+            Drive.AMPS -> amps = now.amps.coerceIn(AMPS_RANGE)
+            Drive.TEMP -> {
+                targetC = now.tempC.coerceIn(targetRange(config))
+                // The volts the length suggestion is worked out for.
+                volts = (sourceVolts ?: now.volts).coerceIn(VOLTS_RANGE)
+            }
+        }
+        drive = next
     }
 
     fun changeSupplyMax(a: Double) {
         supplyMax = a.coerceIn(SUPPLY_RANGE)
         sourceName = ""
-    }
-
-    /** Move whichever of volts or amps is held so the wire lands on [tempC]. */
-    fun aimFor(tempC: Double) {
-        val need = pointAtTemp(config, tempC)
-        if (drive == Drive.AMPS) changeAmps(need.amps) else changeVolts(need.volts)
     }
 
     fun changeShape(next: Shape) {
@@ -93,56 +113,71 @@ class LabState {
 
     fun pickSource(source: PowerSource) {
         sourceName = source.name
-        drive = Drive.VOLTS
+        if (drive == Drive.AMPS) drive = Drive.VOLTS
         volts = source.volts
         supplyMax = source.maxAmps
     }
 
+    /** Back to the starting values, keeping the units and the tab you are on. */
+    fun reset() {
+        val d = Settings()
+        drive = d.drive
+        amps = d.amps
+        volts = d.volts
+        targetC = d.targetC
+        supplyMax = d.supplyMax
+        sourceName = d.sourceName
+        shape = d.shape
+        alloy = d.alloy
+        awg = d.awg
+        widthMm = d.widthMm
+        thicknessMm = d.thicknessMm
+        lengthM = d.lengthM
+        useMeasured = d.useMeasured
+        measuredOhmsM = d.measuredOhmsM
+        setup = d.setup
+        coilId = d.coilId
+        pitch = d.pitch
+        insulation = d.insulation
+        insulationMm = d.insulationMm
+        ambientC = d.ambientC
+        compare = d.compare
+        plot = d.plot
+        sourceGroup = ""
+    }
+
     companion object {
-        val Saver: Saver<LabState, Any> = listSaver(
-            save = {
-                listOf(
-                    it.tab, it.drive, it.amps, it.volts, it.supplyMax, it.sourceName,
-                    it.shape, it.alloy, it.awg, it.widthMm, it.thicknessMm, it.lengthM,
-                    it.useMeasured, it.measuredOhmsM, it.setup, it.coilId, it.pitch, it.insulation,
-                    it.insulationMm, it.ambientC, it.fahrenheit, it.imperial, it.compare, it.plot,
-                    it.tableView, it.sourceGroup, it.showSafety
-                )
-            },
-            restore = { v ->
-                LabState().apply {
-                    tab = v[0] as Tab
-                    drive = v[1] as Drive
-                    amps = v[2] as Double
-                    volts = v[3] as Double
-                    supplyMax = v[4] as Double
-                    sourceName = v[5] as String
-                    shape = v[6] as Shape
-                    alloy = v[7] as Alloy
-                    awg = v[8] as Int
-                    widthMm = v[9] as Double
-                    thicknessMm = v[10] as Double
-                    lengthM = v[11] as Double
-                    useMeasured = v[12] as Boolean
-                    measuredOhmsM = v[13] as Double
-                    setup = v[14] as Setup
-                    coilId = v[15] as Double
-                    pitch = v[16] as Double
-                    insulation = v[17] as Insulation
-                    insulationMm = v[18] as Double
-                    ambientC = v[19] as Double
-                    fahrenheit = v[20] as Boolean
-                    imperial = v[21] as Boolean
-                    compare = v[22] as Compare
-                    plot = v[23] as Plot
-                    tableView = v[24] as TableView
-                    sourceGroup = v[25] as String
-                    showSafety = v[26] as Boolean
+        /** For rotation and process death: the settings plus what is open right now. */
+        val Saver: Saver<LabState, Any> = Saver(
+            save = { HashMap(it.snapshot().toMap() + ("sheet" to it.sheet.name) + ("sourceGroup" to it.sourceGroup)) },
+            restore = { saved ->
+                @Suppress("UNCHECKED_CAST")
+                val map = saved as Map<String, String>
+                LabState(Settings.fromMap(map)).apply {
+                    sheet = Sheet.values().firstOrNull { it.name == map["sheet"] } ?: Sheet.NONE
+                    sourceGroup = map["sourceGroup"].orEmpty()
                 }
             }
         )
     }
 }
 
+private const val PREFS = "nichrome"
+
+fun settingsPrefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+private fun SharedPreferences.readSettings(): Settings =
+    Settings.fromMap(all.mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap())
+
+fun SharedPreferences.write(settings: Settings) {
+    val editor = edit()
+    settings.toMap().forEach { (key, value) -> editor.putString(key, value) }
+    editor.apply()
+}
+
 @Composable
-fun rememberLabState(): LabState = rememberSaveable(saver = LabState.Saver) { LabState() }
+fun rememberLabState(): LabState {
+    val context = LocalContext.current
+    val prefs = remember { settingsPrefs(context) }
+    return rememberSaveable(saver = LabState.Saver) { LabState(prefs.readSettings()) }
+}
