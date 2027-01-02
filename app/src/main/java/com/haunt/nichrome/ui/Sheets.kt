@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -82,7 +83,11 @@ private fun SheetFrame(title: String, onClose: () -> Unit, content: @Composable 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = Type.title, color = Cream, modifier = Modifier.weight(1f))
                 Box(
-                    Modifier.size(44.dp).clip(Corner).clickable(onClickLabel = "Close", role = Role.Button, onClick = onClose),
+                    Modifier
+                        .size(44.dp)
+                        .clip(Corner)
+                        .clickable(role = Role.Button, onClick = onClose)
+                        .semantics { contentDescription = "Close" },
                     contentAlignment = Alignment.Center
                 ) { Glyph(Icons.Close, Sage, Modifier.size(20.dp)) }
             }
